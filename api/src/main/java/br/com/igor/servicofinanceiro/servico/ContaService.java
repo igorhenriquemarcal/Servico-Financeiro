@@ -11,6 +11,7 @@ import br.com.igor.servicofinanceiro.excecao.ConflitoException;
 import br.com.igor.servicofinanceiro.excecao.RecursoNaoEncontradoException;
 import br.com.igor.servicofinanceiro.modelo.Conta;
 import br.com.igor.servicofinanceiro.repositorio.ContaRepository;
+import br.com.igor.servicofinanceiro.repositorio.LancamentoRepository;
 import br.com.igor.servicofinanceiro.repositorio.UsuarioRepository;
 
 // a cozinha das contas. Todo método recebe o usuarioId de quem está logado:
@@ -20,10 +21,13 @@ public class ContaService {
 
     private final ContaRepository contaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final LancamentoRepository lancamentoRepository;
 
-    public ContaService(ContaRepository contaRepository, UsuarioRepository usuarioRepository) {
+    public ContaService(ContaRepository contaRepository, UsuarioRepository usuarioRepository,
+                        LancamentoRepository lancamentoRepository) {
         this.contaRepository = contaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.lancamentoRepository = lancamentoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -65,9 +69,14 @@ public class ContaService {
 
     @Transactional
     public void excluir(Long id, Long usuarioId) {
-        // por enquanto apaga de vez. Na fase 3, quando existirem lançamentos,
-        // vamos impedir de excluir conta que já tem movimentação.
-        contaRepository.delete(buscarDoUsuario(id, usuarioId));
+        Conta conta = buscarDoUsuario(id, usuarioId);
+
+        // apagar a conta "sumiria" com o histórico dos lançamentos dela (e o banco nem deixaria: chave estrangeira)
+        if (lancamentoRepository.existsByContaId(id)) {
+            throw new ConflitoException("Esta conta tem lançamentos e não pode ser excluída. "
+                    + "Exclua ou mova os lançamentos para outra conta primeiro.");
+        }
+        contaRepository.delete(conta);
     }
 
     // conta de OUTRO usuário responde 404 (e não 403): assim ninguém descobre quais ids existem

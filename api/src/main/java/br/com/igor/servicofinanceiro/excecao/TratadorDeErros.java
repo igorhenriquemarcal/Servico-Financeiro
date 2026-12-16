@@ -1,5 +1,6 @@
 package br.com.igor.servicofinanceiro.excecao;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -25,11 +26,17 @@ public class TratadorDeErros {
     public ResponseEntity<Map<String, Object>> tratarJsonInvalido(HttpMessageNotReadableException ex) {
         // caso especial: valor que não existe num enum (ex.: "tipo": "CHEQUE").
         // O Jackson conta qual campo errou e para qual tipo; aí listamos os valores aceitos.
-        if (ex.getCause() instanceof InvalidFormatException erro && erro.getTargetType().isEnum()
-                && !erro.getPath().isEmpty()) {
+        if (ex.getCause() instanceof InvalidFormatException erro && !erro.getPath().isEmpty()) {
             String campo = erro.getPath().getLast().getPropertyName();
-            return ResponseEntity.badRequest().body(Map.of("erro",
-                    valorInvalido(campo, erro.getTargetType())));   // 400
+            if (erro.getTargetType().isEnum()) {
+                return ResponseEntity.badRequest().body(Map.of("erro",
+                        valorInvalido(campo, erro.getTargetType())));   // 400
+            }
+            // data no formato errado (ex.: "31/12/2026"): o JSON usa o padrão internacional ano-mês-dia
+            if (erro.getTargetType() == LocalDate.class) {
+                return ResponseEntity.badRequest().body(Map.of("erro",
+                        "Data inválida em \"" + campo + "\": use o formato AAAA-MM-DD (ex.: 2026-12-31)."));   // 400
+            }
         }
         return ResponseEntity.badRequest().body(Map.of("erro", "Corpo da requisição inválido: confira o JSON."));   // 400
     }

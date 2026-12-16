@@ -14,6 +14,7 @@ import br.com.igor.servicofinanceiro.modelo.Categoria;
 import br.com.igor.servicofinanceiro.modelo.TipoCategoria;
 import br.com.igor.servicofinanceiro.modelo.Usuario;
 import br.com.igor.servicofinanceiro.repositorio.CategoriaRepository;
+import br.com.igor.servicofinanceiro.repositorio.LancamentoRepository;
 import br.com.igor.servicofinanceiro.repositorio.UsuarioRepository;
 
 // a cozinha das categorias
@@ -28,10 +29,13 @@ public class CategoriaService {
 
     private final CategoriaRepository categoriaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final LancamentoRepository lancamentoRepository;
 
-    public CategoriaService(CategoriaRepository categoriaRepository, UsuarioRepository usuarioRepository) {
+    public CategoriaService(CategoriaRepository categoriaRepository, UsuarioRepository usuarioRepository,
+                            LancamentoRepository lancamentoRepository) {
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.lancamentoRepository = lancamentoRepository;
     }
 
     // chamado pelo UsuarioService logo depois do cadastro, DENTRO da mesma transação:
@@ -83,8 +87,13 @@ public class CategoriaService {
 
     @Transactional
     public void excluir(Long id, Long usuarioId) {
-        // na fase 3: impedir de excluir categoria que já tem lançamentos
-        categoriaRepository.delete(buscarDoUsuario(id, usuarioId));
+        Categoria categoria = buscarDoUsuario(id, usuarioId);
+
+        if (lancamentoRepository.existsByCategoriaId(id)) {
+            throw new ConflitoException("Esta categoria tem lançamentos e não pode ser excluída. "
+                    + "Exclua ou mova os lançamentos para outra categoria primeiro.");
+        }
+        categoriaRepository.delete(categoria);
     }
 
     private Categoria buscarDoUsuario(Long id, Long usuarioId) {
