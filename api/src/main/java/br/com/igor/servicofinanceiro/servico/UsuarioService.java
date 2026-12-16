@@ -18,10 +18,13 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CategoriaService categoriaService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+                          CategoriaService categoriaService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.categoriaService = categoriaService;
     }
 
     @Transactional
@@ -36,11 +39,16 @@ public class UsuarioService {
 
         try {
             // saveAndFlush: grava JÁ, para o banco acusar e-mail repetido aqui dentro do try
-            return UsuarioResponse.de(usuarioRepository.saveAndFlush(usuario));
+            usuario = usuarioRepository.saveAndFlush(usuario);
         } catch (DataIntegrityViolationException e) {
             // duas pessoas cadastrando o mesmo e-mail ao mesmo tempo: o unique do banco segura a segunda
             throw new EmailJaCadastradoException();
         }
+
+        // todo usuário novo já começa com as categorias mais comuns (Alimentação, Salário...)
+        categoriaService.criarPadroes(usuario);
+
+        return UsuarioResponse.de(usuario);
     }
 
     @Transactional(readOnly = true)

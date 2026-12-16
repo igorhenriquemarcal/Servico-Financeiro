@@ -1,7 +1,11 @@
 package br.com.igor.servicofinanceiro.excecao;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
+
+import tools.jackson.databind.exc.InvalidFormatException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,18 +20,35 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice
 public class TratadorDeErros {
 
-    // JSON quebrado (vírgula faltando, texto onde era número, tipo de conta que não existe...)
+    // JSON quebrado (vírgula faltando, texto onde era número, tipo que não existe...)
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> tratarJsonInvalido(HttpMessageNotReadableException ex) {
-        return ResponseEntity.badRequest().body(Map.of("erro",
-                "Corpo da requisição inválido: confira o JSON e os valores aceitos "
-                        + "(ex.: tipo = CONTA_CORRENTE, POUPANCA, CARTAO_CREDITO ou DINHEIRO)."));   // 400
+        // caso especial: valor que não existe num enum (ex.: "tipo": "CHEQUE").
+        // O Jackson conta qual campo errou e para qual tipo; aí listamos os valores aceitos.
+        if (ex.getCause() instanceof InvalidFormatException erro && erro.getTargetType().isEnum()
+                && !erro.getPath().isEmpty()) {
+            String campo = erro.getPath().getLast().getPropertyName();
+            return ResponseEntity.badRequest().body(Map.of("erro",
+                    valorInvalido(campo, erro.getTargetType())));   // 400
+        }
+        return ResponseEntity.badRequest().body(Map.of("erro", "Corpo da requisição inválido: confira o JSON."));   // 400
     }
 
-    // id na URL que não é número (ex.: GET /contas/abc)
+    // valor errado na URL: id que não é número (GET /contas/abc) ou ?tipo=XYZ
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, Object>> tratarParametroInvalido(MethodArgumentTypeMismatchException ex) {
-        return ResponseEntity.badRequest().body(Map.of("erro", "Valor inválido para \"" + ex.getName() + "\"."));   // 400
+        String mensagem = (ex.getRequiredType() != null && ex.getRequiredType().isEnum())
+                ? valorInvalido(ex.getName(), ex.getRequiredType())
+                : "Valor inválido para \"" + ex.getName() + "\".";
+        return ResponseEntity.badRequest().body(Map.of("erro", mensagem));   // 400
+    }
+
+    // "Valor inválido para "tipo". Aceitos: DESPESA, RECEITA."
+    private String valorInvalido(String campo, Class<?> tipoEnum) {
+        String aceitos = Arrays.stream(tipoEnum.getEnumConstants())
+                .map(Object::toString)
+                .collect(Collectors.joining(", "));
+        return "Valor inválido para \"" + campo + "\". Aceitos: " + aceitos + ".";
     }
 
     // dados que quebraram alguma regra do @Valid (@NotBlank, @Email, @Size...)
