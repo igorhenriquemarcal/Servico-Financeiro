@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.igor.servicofinanceiro.dto.NovoUsuarioRequest;
 import br.com.igor.servicofinanceiro.dto.UsuarioResponse;
 import br.com.igor.servicofinanceiro.excecao.EmailJaCadastradoException;
+import br.com.igor.servicofinanceiro.excecao.UsuarioNaoEncontradoException;
 import br.com.igor.servicofinanceiro.modelo.Usuario;
 import br.com.igor.servicofinanceiro.repositorio.UsuarioRepository;
 
@@ -40,5 +41,12 @@ public class UsuarioService {
             // duas pessoas cadastrando o mesmo e-mail ao mesmo tempo: o unique do banco segura a segunda
             throw new EmailJaCadastradoException();
         }
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponse buscar(Long id) {
+        return usuarioRepository.findById(id)
+                .map(UsuarioResponse::de)
+                .orElseThrow(UsuarioNaoEncontradoException::new);
     }
 }
