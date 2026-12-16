@@ -1,6 +1,8 @@
 package br.com.igor.servicofinanceiro.repositorio;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -43,6 +45,29 @@ public interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
 
     @EntityGraph(attributePaths = {"conta", "categoria"})
     Optional<Lancamento> findByIdAndUsuarioId(Long id, Long usuarioId);
+
+    // SALDO: quem soma é o BANCO (SUM), não o Java. Assim, mesmo com 10 mil lançamentos,
+    // o banco devolve só um número por conta em vez de mandar os 10 mil para a API somar.
+    // "case when": receita entra positiva, despesa entra negativa.
+    // "group by": uma linha por conta -> o saldo de TODAS as contas numa consulta só.
+    @Query("""
+            select new br.com.igor.servicofinanceiro.repositorio.MovimentoConta(
+                l.conta.id,
+                sum(case when l.categoria.tipo = :receita then l.valor else -l.valor end))
+            from Lancamento l
+            where l.usuario.id = :usuarioId
+            group by l.conta.id
+            """)
+    List<MovimentoConta> movimentoPorConta(@Param("usuarioId") Long usuarioId,
+                                           @Param("receita") TipoCategoria receita);
+
+    // o mesmo cálculo, para uma conta só (null quando a conta ainda não tem lançamentos)
+    @Query("""
+            select sum(case when l.categoria.tipo = :receita then l.valor else -l.valor end)
+            from Lancamento l
+            where l.conta.id = :contaId
+            """)
+    BigDecimal movimentoDaConta(@Param("contaId") Long contaId, @Param("receita") TipoCategoria receita);
 
     // usados para impedir excluir conta/categoria que já tem lançamentos
     boolean existsByContaId(Long contaId);

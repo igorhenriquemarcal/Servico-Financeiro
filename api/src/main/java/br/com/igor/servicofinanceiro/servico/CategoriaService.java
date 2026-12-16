@@ -80,7 +80,13 @@ public class CategoriaService {
             throw nomeRepetido(dados);
         }
 
-        // na fase 3: não deixar trocar o TIPO de uma categoria que já tem lançamentos
+        // trocar DESPESA -> RECEITA viraria o sinal de todos os lançamentos dela:
+        // um gasto de R$ 50 passaria a contar como ganho, e os saldos mudariam "do nada"
+        if (categoria.getTipo() != dados.tipo() && lancamentoRepository.existsByCategoriaId(id)) {
+            throw new ConflitoException("Esta categoria tem lançamentos e não pode mudar de tipo. "
+                    + "Crie uma categoria nova do tipo desejado.");
+        }
+
         categoria.alterar(dados.nome(), dados.tipo());
         return CategoriaResponse.de(categoria);
     }

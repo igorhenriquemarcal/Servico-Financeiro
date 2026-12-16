@@ -12,11 +12,13 @@ public record ContaResponse(
         String nome,
         TipoConta tipo,
         BigDecimal saldoInicial,
+        BigDecimal saldoAtual,      // saldo inicial + receitas - despesas
         LocalDateTime criadaEm
 ) {
 
-    public static ContaResponse de(Conta conta) {
+    // movimento = soma dos lançamentos da conta (receitas positivas, despesas negativas)
+    public static ContaResponse de(Conta conta, BigDecimal movimento) {
         return new ContaResponse(conta.getId(), conta.getNome(), conta.getTipo(),
-                conta.getSaldoInicial(), conta.getCriadaEm());
+                conta.getSaldoInicial(), conta.getSaldoInicial().add(movimento), conta.getCriadaEm());
     }
 }
