@@ -1,12 +1,14 @@
 package br.com.igor.servicofinanceiro.servico;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.igor.servicofinanceiro.dto.FiltroLancamentos;
 import br.com.igor.servicofinanceiro.dto.LancamentoRequest;
 import br.com.igor.servicofinanceiro.dto.LancamentoResponse;
+import br.com.igor.servicofinanceiro.dto.PaginaResponse;
 import br.com.igor.servicofinanceiro.excecao.RecursoNaoEncontradoException;
 import br.com.igor.servicofinanceiro.modelo.Categoria;
 import br.com.igor.servicofinanceiro.modelo.Conta;
@@ -33,12 +35,19 @@ public class LancamentoService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    // do mais recente para o mais antigo (filtros por mês, conta e categoria chegam na fase 3.2)
+    // limite de itens por página: evita alguém pedir 1 milhão de uma vez e travar a API
+    private static final int TAMANHO_MAXIMO = 100;
+
+    // do mais recente para o mais antigo, com filtros opcionais e uma página por vez
     @Transactional(readOnly = true)
-    public List<LancamentoResponse> listar(Long usuarioId) {
-        return lancamentoRepository.findByUsuarioIdOrderByDataDescIdDesc(usuarioId).stream()
-                .map(LancamentoResponse::de)
-                .toList();
+    public PaginaResponse<LancamentoResponse> listar(Long usuarioId, FiltroLancamentos filtro,
+                                                     int pagina, int tamanho) {
+        // valores fora da faixa são ajustados em vez de dar erro: página -1 vira 0, tamanho 500 vira 100
+        PageRequest pedido = PageRequest.of(Math.max(pagina, 0), Math.clamp(tamanho, 1, TAMANHO_MAXIMO));
+
+        Page<Lancamento> resultado = lancamentoRepository.filtrar(usuarioId, filtro.inicio(), filtro.fim(),
+                filtro.contaId(), filtro.categoriaId(), filtro.tipo(), pedido);
+        return PaginaResponse.de(resultado, LancamentoResponse::de);
     }
 
     @Transactional(readOnly = true)

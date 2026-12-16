@@ -1,6 +1,7 @@
 package br.com.igor.servicofinanceiro.excecao;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.stream.Collectors;
 
 import tools.jackson.databind.exc.InvalidFormatException;
 
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -63,13 +65,31 @@ public class TratadorDeErros {
     public ResponseEntity<Map<String, Object>> tratarCamposInvalidos(MethodArgumentNotValidException ex) {
         Map<String, String> campos = new LinkedHashMap<>();
         for (FieldError erro : ex.getBindingResult().getFieldErrors()) {
-            campos.putIfAbsent(erro.getField(), erro.getDefaultMessage());
+            campos.putIfAbsent(erro.getField(), mensagemDoCampo(erro));
         }
 
         Map<String, Object> corpo = new LinkedHashMap<>();
         corpo.put("erro", "Dados inválidos.");
         corpo.put("campos", campos);
         return ResponseEntity.badRequest().body(corpo);   // 400
+    }
+
+    // Filtros da URL (?mes=abc, ?tipo=XYZ) que não deu para converter: a mensagem padrão do Spring vem
+    // em inglês e cheia de detalhes técnicos ("Failed to convert property value..."), então trocamos.
+    private String mensagemDoCampo(FieldError erro) {
+        if (!erro.isBindingFailure()) {
+            return erro.getDefaultMessage();   // mensagens nossas, do @NotBlank, @Size...
+        }
+        Class<?> tipo = erro.contains(TypeMismatchException.class)
+                ? erro.unwrap(TypeMismatchException.class).getRequiredType()
+                : null;
+        if (tipo != null && tipo.isEnum()) {
+            return valorInvalido(erro.getField(), tipo);
+        }
+        if (tipo == YearMonth.class) {
+            return "Mês inválido: use o formato AAAA-MM (ex.: 2026-12).";
+        }
+        return "Valor inválido.";
     }
 
     // e-mail ou senha errados no login
