@@ -1,0 +1,44 @@
+package br.com.igor.servicofinanceiro.servico;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import br.com.igor.servicofinanceiro.dto.NovoUsuarioRequest;
+import br.com.igor.servicofinanceiro.dto.UsuarioResponse;
+import br.com.igor.servicofinanceiro.excecao.EmailJaCadastradoException;
+import br.com.igor.servicofinanceiro.modelo.Usuario;
+import br.com.igor.servicofinanceiro.repositorio.UsuarioRepository;
+
+// a cozinha dos usuários: as regras de negócio ficam aqui, não no controller
+@Service
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional
+    public UsuarioResponse cadastrar(NovoUsuarioRequest dados) {
+        // o e-mail já chega padronizado (minúsculo, sem espaços): ver NovoUsuarioRequest
+        if (usuarioRepository.existsByEmail(dados.email())) {
+            throw new EmailJaCadastradoException();
+        }
+
+        String senhaHash = passwordEncoder.encode(dados.senha());
+        Usuario usuario = new Usuario(dados.nome(), dados.email(), senhaHash);
+
+        try {
+            // saveAndFlush: grava JÁ, para o banco acusar e-mail repetido aqui dentro do try
+            return UsuarioResponse.de(usuarioRepository.saveAndFlush(usuario));
+        } catch (DataIntegrityViolationException e) {
+            // duas pessoas cadastrando o mesmo e-mail ao mesmo tempo: o unique do banco segura a segunda
+            throw new EmailJaCadastradoException();
+        }
+    }
+}
