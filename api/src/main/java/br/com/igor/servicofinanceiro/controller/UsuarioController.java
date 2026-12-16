@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.igor.servicofinanceiro.dto.NovoUsuarioRequest;
 import br.com.igor.servicofinanceiro.dto.UsuarioResponse;
+import br.com.igor.servicofinanceiro.seguranca.UsuarioAtual;
 import br.com.igor.servicofinanceiro.servico.UsuarioService;
 
 // o garçom dos usuários: recebe o pedido, passa para a cozinha (service) e devolve a resposta
@@ -43,6 +44,6 @@ public class UsuarioController {
     @SecurityRequirement(name = "bearer")
     @GetMapping("/eu")
     public UsuarioResponse eu(@AuthenticationPrincipal Jwt jwt) {
-        return usuarioService.buscar(Long.valueOf(jwt.getSubject()));
+        return usuarioService.buscar(UsuarioAtual.id(jwt));
     }
 }

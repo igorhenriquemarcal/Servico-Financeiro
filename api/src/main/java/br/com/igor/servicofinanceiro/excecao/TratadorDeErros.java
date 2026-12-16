@@ -10,15 +10,24 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 // trata os erros de TODOS os controllers num lugar só, sempre no formato { "erro": "...", "campos": {...} }
 @RestControllerAdvice
 public class TratadorDeErros {
 
-    // JSON quebrado (vírgula faltando, texto onde era número...)
+    // JSON quebrado (vírgula faltando, texto onde era número, tipo de conta que não existe...)
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> tratarJsonInvalido(HttpMessageNotReadableException ex) {
-        return ResponseEntity.badRequest().body(Map.of("erro", "Corpo da requisição inválido: confira o JSON."));   // 400
+        return ResponseEntity.badRequest().body(Map.of("erro",
+                "Corpo da requisição inválido: confira o JSON e os valores aceitos "
+                        + "(ex.: tipo = CONTA_CORRENTE, POUPANCA, CARTAO_CREDITO ou DINHEIRO)."));   // 400
+    }
+
+    // id na URL que não é número (ex.: GET /contas/abc)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> tratarParametroInvalido(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.badRequest().body(Map.of("erro", "Valor inválido para \"" + ex.getName() + "\"."));   // 400
     }
 
     // dados que quebraram alguma regra do @Valid (@NotBlank, @Email, @Size...)
@@ -35,21 +44,21 @@ public class TratadorDeErros {
         return ResponseEntity.badRequest().body(corpo);   // 400
     }
 
-    // e-mail repetido no cadastro
-    @ExceptionHandler(EmailJaCadastradoException.class)
-    public ResponseEntity<Map<String, Object>> tratarEmailRepetido(EmailJaCadastradoException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", ex.getMessage()));   // 409
-    }
-
     // e-mail ou senha errados no login
     @ExceptionHandler(CredenciaisInvalidasException.class)
     public ResponseEntity<Map<String, Object>> tratarLoginInvalido(CredenciaisInvalidasException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("erro", ex.getMessage()));   // 401
     }
 
-    // token válido, mas o usuário dele não existe mais
-    @ExceptionHandler(UsuarioNaoEncontradoException.class)
-    public ResponseEntity<Map<String, Object>> tratarUsuarioNaoEncontrado(UsuarioNaoEncontradoException ex) {
+    // "não achei" (pega também as filhas, como UsuarioNaoEncontradoException)
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ResponseEntity<Map<String, Object>> tratarNaoEncontrado(RecursoNaoEncontradoException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", ex.getMessage()));   // 404
+    }
+
+    // "já existe" (pega também as filhas, como EmailJaCadastradoException)
+    @ExceptionHandler(ConflitoException.class)
+    public ResponseEntity<Map<String, Object>> tratarConflito(ConflitoException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", ex.getMessage()));   // 409
     }
 }
