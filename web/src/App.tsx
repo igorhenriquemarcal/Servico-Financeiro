@@ -4,6 +4,7 @@ import { SessaoProvider } from './autenticacao/Sessao'
 import { useSessao } from './autenticacao/useSessao'
 import { Layout } from './componentes/Layout'
 import { Cadastro } from './paginas/Cadastro'
+import { Categorias } from './paginas/Categorias'
 import { Contas } from './paginas/Contas'
 import { Lancamentos } from './paginas/Lancamentos'
 import { Login } from './paginas/Login'
@@ -33,6 +34,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route path="/lancamentos" element={<Lancamentos />} />
               <Route path="/contas" element={<Contas />} />
+              <Route path="/categorias" element={<Categorias />} />
             </Route>
           </Route>
           {/* início e qualquer endereço desconhecido vão para os lançamentos */}

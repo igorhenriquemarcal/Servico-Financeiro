@@ -19,6 +19,7 @@ export function Layout() {
             <nav className="flex gap-1">
               <NavLink to="/lancamentos" className={item}>Lançamentos</NavLink>
               <NavLink to="/contas" className={item}>Contas</NavLink>
+              <NavLink to="/categorias" className={item}>Categorias</NavLink>
             </nav>
           </div>
           <div className="flex items-center gap-3 text-sm">
