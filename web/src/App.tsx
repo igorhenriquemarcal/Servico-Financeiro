@@ -8,6 +8,7 @@ import { Categorias } from './paginas/Categorias'
 import { Contas } from './paginas/Contas'
 import { Lancamentos } from './paginas/Lancamentos'
 import { Login } from './paginas/Login'
+import { Orcamentos } from './paginas/Orcamentos'
 
 // "porteiro" das páginas protegidas: sem login, manda para /login
 function RotaProtegida() {
@@ -34,6 +35,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route path="/lancamentos" element={<Lancamentos />} />
               <Route path="/contas" element={<Contas />} />
+              <Route path="/orcamentos" element={<Orcamentos />} />
               <Route path="/categorias" element={<Categorias />} />
             </Route>
           </Route>

@@ -68,3 +68,25 @@ export type Pagina<T> = {
   totalElementos: number
   totalPaginas: number
 }
+
+// um limite de gasto de uma categoria de despesa num mês
+export type Orcamento = {
+  id: number
+  categoriaId: number
+  categoriaNome: string
+  mes: string // "2026-12"
+  limite: number
+  gasto: number
+  restante: number // negativo = estourou
+  percentual: number // 85.1 = 85,1% do limite
+}
+
+// GET /orcamentos?mes=2026-12
+export type ResumoOrcamentos = {
+  mes: string
+  totalLimite: number
+  totalGasto: number
+  totalRestante: number
+  percentual: number
+  orcamentos: Orcamento[]
+}
