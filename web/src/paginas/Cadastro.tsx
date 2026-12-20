@@ -20,7 +20,7 @@ export function Cadastro() {
   const [enviando, setEnviando] = useState(false)
 
   if (usuario) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/lancamentos" replace />
   }
 
   async function enviar(evento: FormEvent) {

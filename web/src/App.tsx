@@ -2,8 +2,9 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 
 import { SessaoProvider } from './autenticacao/Sessao'
 import { useSessao } from './autenticacao/useSessao'
+import { Layout } from './componentes/Layout'
 import { Cadastro } from './paginas/Cadastro'
-import { Inicio } from './paginas/Inicio'
+import { Lancamentos } from './paginas/Lancamentos'
 import { Login } from './paginas/Login'
 
 // "porteiro" das páginas protegidas: sem login, manda para /login
@@ -16,7 +17,7 @@ function RotaProtegida() {
   if (!usuario) {
     return <Navigate to="/login" replace />
   }
-  return <Outlet /> // <Outlet /> = "mostre aqui a página filha" (ex.: Inicio)
+  return <Outlet /> // <Outlet /> = "mostre aqui a página filha"
 }
 
 export default function App() {
@@ -27,10 +28,13 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
           <Route element={<RotaProtegida />}>
-            <Route path="/" element={<Inicio />} />
+            {/* todas as páginas logadas ficam dentro da moldura (cabeçalho + menu) */}
+            <Route element={<Layout />}>
+              <Route path="/lancamentos" element={<Lancamentos />} />
+            </Route>
           </Route>
-          {/* qualquer endereço desconhecido volta para o início */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* início e qualquer endereço desconhecido vão para os lançamentos */}
+          <Route path="*" element={<Navigate to="/lancamentos" replace />} />
         </Routes>
       </BrowserRouter>
     </SessaoProvider>
