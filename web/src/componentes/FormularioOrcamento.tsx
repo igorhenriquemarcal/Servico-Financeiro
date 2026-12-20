@@ -86,9 +86,9 @@ export function FormularioOrcamento({ mes, orcamento, categoriasLivres, aoFechar
 
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={aoFechar}
-                  className="rounded-lg px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Cancelar</button>
+                  className="botao-secundario">Cancelar</button>
           <button type="submit" disabled={enviando}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+                  className="botao-primario">
             {enviando ? 'Salvando...' : 'Salvar'}
           </button>
         </div>

@@ -45,17 +45,17 @@ export function Contas() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold text-slate-900">Contas</h1>
         <button onClick={() => setEdicao({ modo: 'nova' })}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+                className="botao-primario">
           + Nova conta
         </button>
       </div>
 
       {erro ? (
-        <p role="alert" className="mt-6 rounded-xl bg-white p-6 text-center text-red-700 ring-1 ring-slate-200">{erro}</p>
+        <p role="alert" className="mt-6 cartao p-6 text-center text-red-700">{erro}</p>
       ) : contas === null ? (
         <p className="mt-6 text-center text-slate-500">Carregando...</p>
       ) : contas.length === 0 ? (
-        <div className="mt-6 rounded-xl bg-white p-8 text-center ring-1 ring-slate-200">
+        <div className="mt-6 cartao p-8 text-center">
           <p className="font-medium text-slate-800">Você ainda não tem nenhuma conta.</p>
           <p className="mt-1 text-sm text-slate-500">
             Cadastre onde seu dinheiro fica: banco, poupança, cartão de crédito ou a carteira.
@@ -63,7 +63,7 @@ export function Contas() {
         </div>
       ) : (
         <>
-          <div className="mt-6 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <div className="mt-6 cartao p-5">
             <p className="text-sm text-slate-500">Saldo total</p>
             <p className={`mt-1 text-3xl font-semibold tabular-nums ${total < 0 ? 'text-red-600' : 'text-slate-900'}`}>
               {moeda(total)}
@@ -72,7 +72,7 @@ export function Contas() {
 
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {contas.map((c) => (
-              <li key={c.id} className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <li key={c.id} className="cartao p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-medium text-slate-900">{c.nome}</p>

@@ -38,7 +38,7 @@ export function Login() {
         <h1 className="text-center text-2xl font-semibold text-slate-900">Serviço Financeiro</h1>
         <p className="mt-1 text-center text-sm text-slate-500">Entre para controlar seus gastos</p>
 
-        <form onSubmit={enviar} className="mt-8 space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <form onSubmit={enviar} className="mt-8 space-y-4 cartao p-6">
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700">E-mail</label>
             <input
@@ -48,7 +48,7 @@ export function Login() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="campo"
             />
           </div>
 
@@ -61,7 +61,7 @@ export function Login() {
               required
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              className="campo"
             />
           </div>
 
@@ -72,7 +72,7 @@ export function Login() {
           <button
             type="submit"
             disabled={enviando}
-            className="w-full rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+            className="w-full botao-primario"
           >
             {enviando ? 'Entrando...' : 'Entrar'}
           </button>
@@ -80,7 +80,7 @@ export function Login() {
 
         <p className="mt-6 text-center text-sm text-slate-600">
           Ainda não tem conta?{' '}
-          <Link to="/cadastro" className="font-medium text-emerald-700 hover:underline">Criar conta</Link>
+          <Link to="/cadastro" className="link">Criar conta</Link>
         </p>
       </div>
     </main>

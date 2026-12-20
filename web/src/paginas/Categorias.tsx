@@ -47,7 +47,7 @@ export function Categorias() {
       </p>
 
       {erro ? (
-        <p role="alert" className="mt-6 rounded-xl bg-white p-6 text-center text-red-700 ring-1 ring-slate-200">{erro}</p>
+        <p role="alert" className="mt-6 cartao p-6 text-center text-red-700">{erro}</p>
       ) : categorias === null ? (
         <p className="mt-6 text-center text-slate-500">Carregando...</p>
       ) : (
@@ -88,7 +88,7 @@ function Coluna({ tipo, categorias, aoCriar, aoEditar, aoExcluir }: {
   const despesa = tipo === 'DESPESA'
 
   return (
-    <section className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+    <section className="cartao">
       <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <h2 className={`font-medium ${despesa ? 'text-red-600' : 'text-emerald-700'}`}>
           {despesa ? 'Despesas' : 'Receitas'} <span className="text-sm text-slate-400">({categorias.length})</span>

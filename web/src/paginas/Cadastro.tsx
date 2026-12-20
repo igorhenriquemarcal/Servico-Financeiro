@@ -54,7 +54,7 @@ export function Cadastro() {
         <h1 className="text-center text-2xl font-semibold text-slate-900">Criar conta</h1>
         <p className="mt-1 text-center text-sm text-slate-500">Comece a controlar seus gastos</p>
 
-        <form onSubmit={enviar} noValidate className="mt-8 space-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <form onSubmit={enviar} noValidate className="mt-8 space-y-4 cartao p-6">
           <Campo id="nome" rotulo="Nome" erro={errosCampos.nome}>
             <input id="nome" autoComplete="name" required value={nome}
                    onChange={(e) => setNome(e.target.value)} className={CAMPO} />
@@ -81,14 +81,14 @@ export function Cadastro() {
           )}
 
           <button type="submit" disabled={enviando}
-                  className="w-full rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+                  className="w-full botao-primario">
             {enviando ? 'Criando conta...' : 'Criar conta'}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
           Já tem conta?{' '}
-          <Link to="/login" className="font-medium text-emerald-700 hover:underline">Entrar</Link>
+          <Link to="/login" className="link">Entrar</Link>
         </p>
       </div>
     </main>

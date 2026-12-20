@@ -1,1 +1,45 @@
 @import "tailwindcss";
+
+/* As "peças" do visual ficam aqui: mudou aqui, muda o site inteiro. */
+@theme {
+  /* fonte Inter (instalada pelo npm, sem depender do Google) */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* fundo cinza bem claro atrás dos cartões brancos */
+  --color-fundo: #eef0f3;
+
+  /* verde-limão de destaque (botões principais, item ativo, barra do mês) */
+  --color-destaque: #c6f04a;
+  --color-destaque-forte: #b4e02f;
+}
+
+@layer components {
+  /* cartão branco, cantos bem arredondados, sombra quase invisível */
+  .cartao {
+    @apply rounded-3xl bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)];
+  }
+
+  /* botão principal: limão com texto escuro, formato de pílula */
+  .botao-primario {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-destaque px-5 py-2 text-sm font-semibold
+      text-slate-900 transition-colors hover:bg-destaque-forte disabled:opacity-50;
+  }
+
+  /* botão discreto (Cancelar, ações secundárias) */
+  .botao-secundario {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-slate-700
+      transition-colors hover:bg-slate-100;
+  }
+
+  /* campos de formulário: cinza claro que fica branco ao focar */
+  .campo {
+    @apply mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 outline-none transition
+      focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-destaque/40;
+  }
+
+  /* link no meio do texto: escuro, sublinhado em limão */
+  .link {
+    @apply font-semibold text-slate-900 underline decoration-destaque decoration-2 underline-offset-4
+      hover:decoration-slate-900;
+  }
+}

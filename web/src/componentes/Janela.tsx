@@ -14,10 +14,10 @@ export function Janela({ titulo, aoFechar, children }: {
   }, [aoFechar])
 
   return (
-    <div className="fixed inset-0 z-10 flex items-center justify-center bg-slate-900/40 p-4" onClick={aoFechar}>
+    <div className="fixed inset-0 z-10 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" onClick={aoFechar}>
       {/* stopPropagation: clique DENTRO da janela não "vaza" para o fundo (senão fecharia) */}
       <div role="dialog" aria-modal="true" aria-labelledby="titulo-janela"
-           className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+           className="w-full max-w-md rounded-3xl bg-white p-7 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h2 id="titulo-janela" className="text-lg font-semibold text-slate-900">{titulo}</h2>
         {children}
       </div>

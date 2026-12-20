@@ -99,7 +99,7 @@ export function Lancamentos() {
           onClick={() => setEdicao({ modo: 'novo' })}
           disabled={semContas}
           title={semContas ? 'Crie uma conta antes de lançar' : undefined}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+          className="botao-primario"
         >
           + Novo lançamento
         </button>
@@ -113,7 +113,7 @@ export function Lancamentos() {
       )}
 
       {/* filtros */}
-      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+      <div className="mt-6 flex flex-wrap items-center gap-3 cartao p-3">
         <div className="flex items-center gap-1">
           <button onClick={() => filtrar(() => setMes(somarMeses(mes, -1)))} aria-label="Mês anterior"
                   className="rounded-lg px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
@@ -149,7 +149,7 @@ export function Lancamentos() {
       </div>
 
       {/* lista */}
-      <div className="mt-4 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+      <div className="mt-4 overflow-hidden cartao">
         {resultado.erro && !carregando ? (
           <p role="alert" className="p-6 text-center text-red-700">{resultado.erro}</p>
         ) : !lista || (carregando && lista.conteudo.length === 0) ? (

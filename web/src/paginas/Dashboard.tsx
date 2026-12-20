@@ -45,7 +45,7 @@ export function Dashboard() {
       </div>
 
       {resultado.erro && !carregando ? (
-        <p role="alert" className="mt-6 rounded-xl bg-white p-6 text-center text-red-700 ring-1 ring-slate-200">{resultado.erro}</p>
+        <p role="alert" className="mt-6 cartao p-6 text-center text-red-700">{resultado.erro}</p>
       ) : !dados ? (
         <p className="mt-6 text-center text-slate-500">Carregando...</p>
       ) : (
@@ -63,12 +63,12 @@ export function Dashboard() {
 
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             {/* rosca: para onde foi o dinheiro */}
-            <section className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <section className="cartao p-5">
               <h2 className="font-medium text-slate-900">Gastos por categoria</h2>
               {dados.gastosPorCategoria.length === 0 ? (
                 <p className="py-16 text-center text-sm text-slate-500">
                   Nenhuma despesa em {nomeDoMes(mes).toLowerCase()}.{' '}
-                  <Link to="/lancamentos" className="text-emerald-700 underline">Lançar uma despesa</Link>
+                  <Link to="/lancamentos" className="link">Lançar uma despesa</Link>
                 </p>
               ) : (
                 <div className="mt-2 flex flex-col items-center gap-4 sm:flex-row">
@@ -104,7 +104,7 @@ export function Dashboard() {
             </section>
 
             {/* barras: como vêm sendo os últimos meses */}
-            <section className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+            <section className="cartao p-5">
               <h2 className="font-medium text-slate-900">Últimos 6 meses</h2>
               <div className="mt-2 h-64">
                 <ResponsiveContainer width="100%" height="100%">
@@ -131,7 +131,7 @@ export function Dashboard() {
 
 function Cartao({ titulo, valor, cor, dica }: { titulo: string; valor: number; cor: string; dica?: string }) {
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <div className="cartao p-4">
       <p className="text-sm text-slate-500">{titulo}</p>
       <p className={`mt-1 text-xl font-semibold tabular-nums sm:text-2xl ${cor}`}>{moeda(valor)}</p>
       {dica && <p className="mt-0.5 text-xs text-slate-400">{dica}</p>}

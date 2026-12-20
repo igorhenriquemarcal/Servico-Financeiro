@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 
 // estilo padrão de input/select dos formulários
-export const ESTILO_CAMPO =
-  'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+// (a classe "campo" está no index.css)
+export const ESTILO_CAMPO = 'campo'
 
 // rótulo + campo + (erro em vermelho OU dica em cinza) embaixo.
 // Usado em todos os formulários do site: mudou aqui, muda em todos.
