@@ -1,5 +1,6 @@
 import { ArrowLeftRight, LayoutDashboard, LogOut, PiggyBank, Tags, Target, Wallet, type LucideIcon } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 
 import { useSessao } from '../autenticacao/useSessao'
 
@@ -31,6 +32,18 @@ export function Layout() {
   const { usuario, sair } = useSessao()
   const primeiroNome = usuario?.nome.trim().split(/\s+/)[0] ?? ''
 
+  // no celular a barra rola para o lado: ao trocar de página, centraliza a aba ativa
+  const { pathname } = useLocation()
+  const menuRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const menu = menuRef.current
+    // NavLink marca a aba da página atual com aria-current="page"
+    const ativa = menu?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!menu || !ativa) return
+    // na tela larga a barra é vertical e não rola: scrollWidth == clientWidth, nada acontece
+    menu.scrollTo({ left: ativa.offsetLeft - (menu.clientWidth - ativa.offsetWidth) / 2, behavior: 'smooth' })
+  }, [pathname])
+
   return (
     <div className="min-h-screen lg:flex">
       {/* barra lateral (tela larga) / barra no topo (tela estreita) */}
@@ -43,12 +56,18 @@ export function Layout() {
             <PiggyBank size={20} strokeWidth={2.2} />
           </div>
 
-          <nav className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none] lg:mt-6 lg:flex-col lg:gap-2">
+          {/* relative: as posições das abas (offsetLeft) passam a ser contadas a partir da barra.
+              mask: as pontas somem num degradê, mostrando que dá para rolar */}
+          <nav ref={menuRef}
+               className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]
+                          [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]
+                          lg:mt-6 lg:flex-col lg:gap-2 lg:[mask-image:none]">
             {MENU.map(({ para, nome, icone: Icone }) => (
               // NavLink sabe se é a página atual (isActive): o item ativo vira um círculo escuro
               <NavLink key={para} to={para} title={nome} aria-label={nome}
                        className={({ isActive }) =>
-                         `flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium transition-colors lg:w-10 lg:px-0 ${
+                         `flex h-10 shrink-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium outline-none transition-colors
+                          focus-visible:ring-2 focus-visible:ring-destaque lg:w-10 lg:px-0 ${
                            isActive ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}`}>
                 <Icone size={19} />
                 {/* tela estreita: nome ao lado do ícone; tela larga: só o ícone (o nome aparece ao passar o mouse) */}

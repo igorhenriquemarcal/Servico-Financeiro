@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Pencil, Plus, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 
 import { api, ErroApi } from '../api/cliente'
 import type { Categoria, TipoCategoria } from '../api/tipos'
@@ -41,13 +42,13 @@ export function Categorias() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Categorias</h1>
+      <h2 className="titulo-pagina">Categorias</h2>
       <p className="mt-1 text-sm text-slate-500">
         As etiquetas dos seus lançamentos. Despesas tiram dinheiro das contas; receitas colocam.
       </p>
 
       {erro ? (
-        <p role="alert" className="mt-6 cartao p-6 text-center text-red-700">{erro}</p>
+        <p role="alert" className="cartao mt-5 p-6 text-center text-red-700">{erro}</p>
       ) : categorias === null ? (
         <p className="mt-6 text-center text-slate-500">Carregando...</p>
       ) : (
@@ -88,26 +89,32 @@ function Coluna({ tipo, categorias, aoCriar, aoEditar, aoExcluir }: {
   const despesa = tipo === 'DESPESA'
 
   return (
-    <section className="cartao">
-      <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-        <h2 className={`font-medium ${despesa ? 'text-red-600' : 'text-emerald-700'}`}>
-          {despesa ? 'Despesas' : 'Receitas'} <span className="text-sm text-slate-400">({categorias.length})</span>
-        </h2>
-        <button onClick={aoCriar} className="rounded-lg px-2 py-1 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
-          + Nova
+    <section className="cartao p-2">
+      <header className="flex items-center justify-between px-3 py-2">
+        <h3 className="flex items-center gap-2 font-semibold text-slate-900">
+          <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+            despesa ? 'bg-red-50 text-red-500' : 'bg-emerald-50 text-emerald-600'}`}>
+            {despesa ? <TrendingDown size={17} /> : <TrendingUp size={17} />}
+          </span>
+          {despesa ? 'Despesas' : 'Receitas'} <span className="text-sm font-normal text-slate-400">({categorias.length})</span>
+        </h3>
+        <button onClick={aoCriar} className="botao-secundario">
+          <Plus size={15} strokeWidth={2.5} /> Nova
         </button>
       </header>
 
       {categorias.length === 0 ? (
-        <p className="p-4 text-sm text-slate-500">Nenhuma categoria de {despesa ? 'despesa' : 'receita'}.</p>
+        <p className="px-3 py-4 text-sm text-slate-500">Nenhuma categoria de {despesa ? 'despesa' : 'receita'}.</p>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul>
           {categorias.map((c) => (
-            <li key={c.id} className="flex items-center justify-between px-4 py-2 text-sm hover:bg-slate-50">
+            <li key={c.id} className="flex items-center justify-between rounded-2xl px-3 py-1.5 text-sm hover:bg-slate-50">
               <span className="text-slate-800">{c.nome}</span>
-              <span className="flex gap-1">
-                <button onClick={() => aoEditar(c)} className="rounded px-2 py-1 text-slate-600 hover:bg-slate-100">Editar</button>
-                <button onClick={() => aoExcluir(c)} className="rounded px-2 py-1 text-red-600 hover:bg-red-50">Excluir</button>
+              <span className="flex">
+                <button onClick={() => aoEditar(c)} title="Editar" aria-label={`Editar ${c.nome}`}
+                        className="botao-icone"><Pencil size={15} /></button>
+                <button onClick={() => aoExcluir(c)} title="Excluir" aria-label={`Excluir ${c.nome}`}
+                        className="botao-icone hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
               </span>
             </li>
           ))}

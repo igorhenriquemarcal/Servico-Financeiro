@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router'
 
 import { ErroApi } from '../api/cliente'
 import { useSessao } from '../autenticacao/useSessao'
+import { Logo } from '../componentes/Logo'
 
 export function Login() {
   const { usuario, entrar } = useSessao()
@@ -35,10 +36,11 @@ export function Login() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <h1 className="text-center text-2xl font-semibold text-slate-900">Serviço Financeiro</h1>
+        <div className="flex justify-center"><Logo /></div>
+        <h1 className="mt-4 text-center text-2xl font-semibold text-slate-900">Serviço Financeiro</h1>
         <p className="mt-1 text-center text-sm text-slate-500">Entre para controlar seus gastos</p>
 
-        <form onSubmit={enviar} className="mt-8 space-y-4 cartao p-6">
+        <form onSubmit={enviar} className="cartao mt-8 space-y-4 p-7">
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700">E-mail</label>
             <input

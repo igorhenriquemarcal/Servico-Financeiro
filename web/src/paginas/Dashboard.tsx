@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import {
-  ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Scale, TrendingDown, TrendingUp, Wallet, type LucideIcon,
+  ArrowDownLeft, ArrowUpRight, Scale, TrendingDown, TrendingUp, Wallet, type LucideIcon,
 } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { api, ErroApi } from '../api/cliente'
 import type { Dashboard as DadosDashboard, Lancamento, Pagina } from '../api/tipos'
-import { data, mesAtual, mesCurto, moeda, nomeDoMes, somarMeses } from '../util/formato'
+import { SeletorMes } from '../componentes/SeletorMes'
+import { data, mesAtual, mesCurto, moeda, nomeDoMes } from '../util/formato'
 
 type Resultado = {
   chave: string
@@ -28,45 +29,43 @@ const ESTILO_BALAO = {
 
 const QUANTOS_ULTIMOS = 6
 
+// opções de período do gráfico de barras
+const PERIODOS = [3, 6, 12] as const
+type Periodo = (typeof PERIODOS)[number] // 3 | 6 | 12
+
 export function Dashboard() {
   const [mes, setMes] = useState(mesAtual)
+  const [periodo, setPeriodo] = useState<Periodo>(6)
   const [resultado, setResultado] = useState<Resultado>({ chave: '', dados: null, ultimos: [], erro: null })
 
-  const carregando = resultado.chave !== mes
+  // a chave junta mês e período: mudar qualquer um dos dois busca de novo
+  const chave = `${mes}|${periodo}`
+  const carregando = resultado.chave !== chave
 
   useEffect(() => {
     let cancelado = false
     // Promise.all: faz os 2 pedidos AO MESMO TEMPO e espera os dois chegarem
     Promise.all([
-      api<DadosDashboard>(`/dashboard?mes=${mes}`),
+      api<DadosDashboard>(`/dashboard?mes=${mes}&meses=${periodo}`),
       api<Pagina<Lancamento>>(`/lancamentos?mes=${mes}&tamanho=${QUANTOS_ULTIMOS}`),
     ])
-      .then(([d, pagina]) => !cancelado && setResultado({ chave: mes, dados: d, ultimos: pagina.conteudo, erro: null }))
+      .then(([d, pagina]) => !cancelado && setResultado({ chave, dados: d, ultimos: pagina.conteudo, erro: null }))
       .catch((e) => !cancelado && setResultado({
-        chave: mes, dados: null, ultimos: [], erro: e instanceof ErroApi ? e.message : 'Não foi possível carregar.',
+        chave, dados: null, ultimos: [], erro: e instanceof ErroApi ? e.message : 'Não foi possível carregar.',
       }))
     return () => { cancelado = true }
-  }, [mes])
+  }, [chave]) // eslint-disable-line react-hooks/exhaustive-deps -- a chave já resume mes e periodo
 
-  const dados = carregando ? null : resultado.dados
+  // enquanto carrega, continua mostrando os números anteriores (meio apagados), sem piscar a tela toda
+  const dados = resultado.dados
   // o mês anterior está na evolução (penúltimo item), para comparar
   const anterior = dados?.evolucao.at(-2)
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold text-slate-900">Resumo do mês</h2>
-        <div className="cartao flex items-center gap-1 p-1">
-          <button onClick={() => setMes(somarMeses(mes, -1))} aria-label="Mês anterior"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100">
-            <ChevronLeft size={18} />
-          </button>
-          <span className="w-40 text-center text-sm font-semibold text-slate-800">{nomeDoMes(mes)}</span>
-          <button onClick={() => setMes(somarMeses(mes, 1))} aria-label="Próximo mês"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100">
-            <ChevronRight size={18} />
-          </button>
-        </div>
+        <h2 className="titulo-pagina">Resumo do mês</h2>
+        <SeletorMes mes={mes} aoMudar={setMes} />
       </div>
 
       {resultado.erro && !carregando ? (
@@ -74,7 +73,7 @@ export function Dashboard() {
       ) : !dados ? (
         <p className="mt-6 text-center text-slate-500">Carregando...</p>
       ) : (
-        <>
+        <div className={`transition-opacity ${carregando ? 'opacity-60' : ''}`}>
           {/* os 4 números principais */}
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Cartao titulo="Receitas" valor={dados.receitas} icone={TrendingUp} corIcone="bg-emerald-50 text-emerald-600"
@@ -149,7 +148,19 @@ export function Dashboard() {
 
             {/* barras: os últimos meses, com o mês escolhido em destaque */}
             <section className="cartao p-5 lg:col-span-3">
-              <h3 className="font-semibold text-slate-900">Últimos 6 meses</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold text-slate-900">Últimos {periodo} meses</h3>
+                {/* botões de período: o escolhido fica escuro */}
+                <div role="group" aria-label="Período do gráfico" className="flex rounded-full bg-slate-100 p-1">
+                  {PERIODOS.map((p) => (
+                    <button key={p} onClick={() => setPeriodo(p)} aria-pressed={p === periodo}
+                            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                              p === periodo ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'}`}>
+                      {p} meses
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="mt-4 h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dados.evolucao} barGap={4} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
@@ -213,7 +224,7 @@ export function Dashboard() {
               </ul>
             )}
           </section>
-        </>
+        </div>
       )}
     </div>
   )

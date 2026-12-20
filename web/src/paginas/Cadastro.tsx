@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router'
 
 import { ErroApi } from '../api/cliente'
 import { useSessao } from '../autenticacao/useSessao'
+import { Logo } from '../componentes/Logo'
 import { Campo, ESTILO_CAMPO as CAMPO } from '../componentes/Campo'
 
 export function Cadastro() {
@@ -51,10 +52,11 @@ export function Cadastro() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <h1 className="text-center text-2xl font-semibold text-slate-900">Criar conta</h1>
+        <div className="flex justify-center"><Logo /></div>
+        <h1 className="mt-4 text-center text-2xl font-semibold text-slate-900">Criar conta</h1>
         <p className="mt-1 text-center text-sm text-slate-500">Comece a controlar seus gastos</p>
 
-        <form onSubmit={enviar} noValidate className="mt-8 space-y-4 cartao p-6">
+        <form onSubmit={enviar} noValidate className="cartao mt-8 space-y-4 p-7">
           <Campo id="nome" rotulo="Nome" erro={errosCampos.nome}>
             <input id="nome" autoComplete="name" required value={nome}
                    onChange={(e) => setNome(e.target.value)} className={CAMPO} />

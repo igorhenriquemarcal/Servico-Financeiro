@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react'
+import { Banknote, CreditCard, Landmark, Pencil, PiggyBank, Plus, Trash2, Wallet, type LucideIcon } from 'lucide-react'
 
 import { api, ErroApi } from '../api/cliente'
-import type { Conta } from '../api/tipos'
+import type { Conta, TipoConta } from '../api/tipos'
 import { FormularioConta } from '../componentes/FormularioConta'
 import { moeda, NOMES_TIPO_CONTA } from '../util/formato'
+
+// um ícone para cada tipo de conta
+const ICONE_TIPO: Record<TipoConta, LucideIcon> = {
+  CONTA_CORRENTE: Landmark,
+  POUPANCA: PiggyBank,
+  CARTAO_CREDITO: CreditCard,
+  DINHEIRO: Banknote,
+}
 
 type Edicao = { modo: 'fechado' } | { modo: 'nova' } | { modo: 'editar'; conta: Conta }
 
@@ -43,19 +52,19 @@ export function Contas() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-slate-900">Contas</h1>
+        <h2 className="titulo-pagina">Contas</h2>
         <button onClick={() => setEdicao({ modo: 'nova' })}
                 className="botao-primario">
-          + Nova conta
+          <Plus size={16} strokeWidth={2.5} /> Nova conta
         </button>
       </div>
 
       {erro ? (
-        <p role="alert" className="mt-6 cartao p-6 text-center text-red-700">{erro}</p>
+        <p role="alert" className="cartao mt-5 p-6 text-center text-red-700">{erro}</p>
       ) : contas === null ? (
         <p className="mt-6 text-center text-slate-500">Carregando...</p>
       ) : contas.length === 0 ? (
-        <div className="mt-6 cartao p-8 text-center">
+        <div className="cartao mt-5 p-8 text-center">
           <p className="font-medium text-slate-800">Você ainda não tem nenhuma conta.</p>
           <p className="mt-1 text-sm text-slate-500">
             Cadastre onde seu dinheiro fica: banco, poupança, cartão de crédito ou a carteira.
@@ -63,26 +72,39 @@ export function Contas() {
         </div>
       ) : (
         <>
-          <div className="mt-6 cartao p-5">
-            <p className="text-sm text-slate-500">Saldo total</p>
-            <p className={`mt-1 text-3xl font-semibold tabular-nums ${total < 0 ? 'text-red-600' : 'text-slate-900'}`}>
-              {moeda(total)}
+          {/* saldo total: o cartão escuro, igual ao do Resumo */}
+          <div className="relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-lime-900 p-6 text-white">
+            <div className="flex items-center gap-2 text-sm text-slate-300">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-destaque"><Wallet size={17} /></span>
+              Saldo total
+            </div>
+            <p className={`mt-4 text-3xl font-semibold tabular-nums ${total < 0 ? 'text-red-300' : ''}`}>{moeda(total)}</p>
+            <p className="mt-1 text-xs text-slate-400">
+              {contas.length} {contas.length === 1 ? 'conta' : 'contas'}
             </p>
+            <div aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-destaque/20 blur-2xl" />
           </div>
 
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-            {contas.map((c) => (
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {contas.map((c) => {
+              const Icone = ICONE_TIPO[c.tipo]
+              return (
               <li key={c.id} className="cartao p-5">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-medium text-slate-900">{c.nome}</p>
-                    <p className="text-sm text-slate-500">{NOMES_TIPO_CONTA[c.tipo]}</p>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                      <Icone size={19} />
+                    </span>
+                    <div>
+                      <p className="font-semibold text-slate-900">{c.nome}</p>
+                      <p className="text-xs text-slate-500">{NOMES_TIPO_CONTA[c.tipo]}</p>
+                    </div>
                   </div>
-                  <div className="flex shrink-0 gap-1 text-sm">
-                    <button onClick={() => setEdicao({ modo: 'editar', conta: c })}
-                            className="rounded px-2 py-1 text-slate-600 hover:bg-slate-100">Editar</button>
-                    <button onClick={() => excluir(c)}
-                            className="rounded px-2 py-1 text-red-600 hover:bg-red-50">Excluir</button>
+                  <div className="flex shrink-0">
+                    <button onClick={() => setEdicao({ modo: 'editar', conta: c })} title="Editar"
+                            aria-label={`Editar ${c.nome}`} className="botao-icone"><Pencil size={15} /></button>
+                    <button onClick={() => excluir(c)} title="Excluir" aria-label={`Excluir ${c.nome}`}
+                            className="botao-icone hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
                   </div>
                 </div>
                 <p className={`mt-4 text-2xl font-semibold tabular-nums ${c.saldoAtual < 0 ? 'text-red-600' : 'text-slate-900'}`}>
@@ -90,7 +112,8 @@ export function Contas() {
                 </p>
                 <p className="text-xs text-slate-500">Saldo inicial: {moeda(c.saldoInicial)}</p>
               </li>
-            ))}
+              )
+            })}
           </ul>
         </>
       )}

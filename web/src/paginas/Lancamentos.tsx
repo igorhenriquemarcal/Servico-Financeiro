@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { ArrowDownLeft, ArrowUpRight, Pencil, Plus, Trash2 } from 'lucide-react'
 
 import { api, ErroApi } from '../api/cliente'
 import type { Categoria, Conta, Lancamento, Pagina, TipoCategoria } from '../api/tipos'
 import { FormularioLancamento } from '../componentes/FormularioLancamento'
-import { data, mesAtual, moeda, nomeDoMes, somarMeses } from '../util/formato'
+import { SeletorMes } from '../componentes/SeletorMes'
+import { data, mesAtual, moeda, nomeDoMes } from '../util/formato'
 
 const TAMANHO_PAGINA = 20
 
@@ -94,48 +96,42 @@ export function Lancamentos() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-slate-900">Lançamentos</h1>
+        <h2 className="titulo-pagina">Lançamentos</h2>
         <button
           onClick={() => setEdicao({ modo: 'novo' })}
           disabled={semContas}
           title={semContas ? 'Crie uma conta antes de lançar' : undefined}
           className="botao-primario"
         >
-          + Novo lançamento
+          <Plus size={16} strokeWidth={2.5} /> Novo lançamento
         </button>
       </div>
 
       {semContas && (
-        <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Você ainda não tem nenhuma conta (banco, carteira, cartão).{' '}
           <Link to="/contas" className="font-medium underline">Cadastre uma conta</Link> para começar a lançar.
         </p>
       )}
 
       {/* filtros */}
-      <div className="mt-6 flex flex-wrap items-center gap-3 cartao p-3">
-        <div className="flex items-center gap-1">
-          <button onClick={() => filtrar(() => setMes(somarMeses(mes, -1)))} aria-label="Mês anterior"
-                  className="rounded-lg px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
-          <span className="w-40 text-center font-medium text-slate-800">{nomeDoMes(mes)}</span>
-          <button onClick={() => filtrar(() => setMes(somarMeses(mes, 1)))} aria-label="Próximo mês"
-                  className="rounded-lg px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
-        </div>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <SeletorMes mes={mes} aoMudar={(novo) => filtrar(() => setMes(novo))} />
 
-        <select value={tipo} aria-label="Tipo" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+        <select value={tipo} aria-label="Tipo" className="filtro"
                 onChange={(e) => filtrar(() => { setTipo(e.target.value as TipoCategoria | ''); setCategoriaId('') })}>
           <option value="">Despesas e receitas</option>
           <option value="DESPESA">Só despesas</option>
           <option value="RECEITA">Só receitas</option>
         </select>
 
-        <select value={contaId} aria-label="Conta" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+        <select value={contaId} aria-label="Conta" className="filtro"
                 onChange={(e) => filtrar(() => setContaId(e.target.value))}>
           <option value="">Todas as contas</option>
           {contas.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
         </select>
 
-        <select value={categoriaId} aria-label="Categoria" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+        <select value={categoriaId} aria-label="Categoria" className="filtro"
                 onChange={(e) => filtrar(() => setCategoriaId(e.target.value))}>
           <option value="">Todas as categorias</option>
           {/* optgroup separa despesas e receitas: existem dois "Outros", um de cada tipo */}
@@ -149,7 +145,7 @@ export function Lancamentos() {
       </div>
 
       {/* lista */}
-      <div className="mt-4 overflow-hidden cartao">
+      <div className="cartao mt-4 overflow-hidden p-2">
         {resultado.erro && !carregando ? (
           <p role="alert" className="p-6 text-center text-red-700">{resultado.erro}</p>
         ) : !lista || (carregando && lista.conteudo.length === 0) ? (
@@ -158,32 +154,47 @@ export function Lancamentos() {
           <p className="p-6 text-center text-slate-500">Nenhum lançamento em {nomeDoMes(mes).toLowerCase()}.</p>
         ) : (
           <table className={`w-full text-sm ${carregando ? 'opacity-60' : ''}`}>
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <thead className="text-left text-xs text-slate-400">
               <tr>
-                <th className="px-4 py-2 font-medium">Data</th>
-                <th className="px-4 py-2 font-medium">Descrição</th>
-                <th className="hidden px-4 py-2 font-medium md:table-cell">Categoria</th>
-                <th className="hidden px-4 py-2 font-medium md:table-cell">Conta</th>
-                <th className="px-4 py-2 text-right font-medium">Valor</th>
-                <th className="px-4 py-2"><span className="sr-only">Ações</span></th>
+                <th className="px-3 py-2 font-medium">Descrição</th>
+                <th className="hidden px-3 py-2 font-medium sm:table-cell">Data</th>
+                <th className="hidden px-3 py-2 font-medium md:table-cell">Categoria</th>
+                <th className="hidden px-3 py-2 font-medium md:table-cell">Conta</th>
+                <th className="px-3 py-2 text-right font-medium">Valor</th>
+                <th className="px-3 py-2"><span className="sr-only">Ações</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {lista.conteudo.map((l) => (
                 <tr key={l.id} className="hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-4 py-2 text-slate-600">{data(l.data)}</td>
-                  <td className="px-4 py-2 text-slate-900">{l.descricao}</td>
-                  <td className="hidden px-4 py-2 text-slate-600 md:table-cell">{l.categoriaNome}</td>
-                  <td className="hidden px-4 py-2 text-slate-600 md:table-cell">{l.contaNome}</td>
+                  {/* ícone + descrição (no celular, a data aparece embaixo da descrição) */}
+                  <td className="px-3 py-2.5">
+                    <div className="flex items-center gap-3">
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                        l.tipo === 'RECEITA' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'}`}>
+                        {l.tipo === 'RECEITA' ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-medium text-slate-900">{l.descricao}</p>
+                        <p className="text-xs text-slate-500 sm:hidden">{data(l.data)}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="hidden whitespace-nowrap px-3 py-2.5 text-slate-500 sm:table-cell">{data(l.data)}</td>
+                  <td className="hidden px-3 py-2.5 text-slate-500 md:table-cell">{l.categoriaNome}</td>
+                  <td className="hidden px-3 py-2.5 text-slate-500 md:table-cell">{l.contaNome}</td>
                   {/* despesa em vermelho com "−", receita em verde com "+" */}
-                  <td className={`whitespace-nowrap px-4 py-2 text-right font-medium tabular-nums ${l.tipo === 'DESPESA' ? 'text-red-600' : 'text-emerald-700'}`}>
+                  <td className={`whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums ${l.tipo === 'DESPESA' ? 'text-slate-900' : 'text-emerald-600'}`}>
                     {l.tipo === 'DESPESA' ? '− ' : '+ '}{moeda(l.valor)}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2 text-right">
-                    <button onClick={() => setEdicao({ modo: 'editar', lancamento: l })}
-                            className="rounded px-2 py-1 text-slate-600 hover:bg-slate-100">Editar</button>
-                    <button onClick={() => excluir(l)}
-                            className="rounded px-2 py-1 text-red-600 hover:bg-red-50">Excluir</button>
+                  <td className="px-1 py-2.5 sm:px-3">
+                    {/* no celular os 2 botões ficam um em cima do outro, para caber */}
+                    <div className="flex flex-col items-end sm:flex-row sm:justify-end">
+                      <button onClick={() => setEdicao({ modo: 'editar', lancamento: l })}
+                              aria-label={`Editar ${l.descricao}`} title="Editar" className="botao-icone"><Pencil size={15} /></button>
+                      <button onClick={() => excluir(l)} aria-label={`Excluir ${l.descricao}`} title="Excluir"
+                              className="botao-icone hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -198,10 +209,10 @@ export function Lancamentos() {
           <span>{lista.totalElementos} lançamentos</span>
           <div className="flex items-center gap-2">
             <button onClick={() => setPagina(pagina - 1)} disabled={pagina === 0}
-                    className="rounded-lg px-3 py-1.5 hover:bg-slate-100 disabled:opacity-40">‹ Anterior</button>
+                    className="botao-secundario disabled:opacity-40">‹ Anterior</button>
             <span>Página {pagina + 1} de {lista.totalPaginas}</span>
             <button onClick={() => setPagina(pagina + 1)} disabled={pagina + 1 >= lista.totalPaginas}
-                    className="rounded-lg px-3 py-1.5 hover:bg-slate-100 disabled:opacity-40">Próxima ›</button>
+                    className="botao-secundario disabled:opacity-40">Próxima ›</button>
           </div>
         </div>
       )}

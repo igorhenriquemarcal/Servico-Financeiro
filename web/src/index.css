@@ -37,6 +37,23 @@
       focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-destaque/40;
   }
 
+  /* filtros (selects pequenos) em formato de pílula */
+  .filtro {
+    @apply rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700 outline-none
+      focus:border-slate-400 focus:ring-4 focus:ring-destaque/40;
+  }
+
+  /* botão só com ícone (editar, excluir...) */
+  .botao-icone {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors
+      hover:bg-slate-100 hover:text-slate-900;
+  }
+
+  /* título de cada página (embaixo da saudação) */
+  .titulo-pagina {
+    @apply text-xl font-semibold text-slate-900;
+  }
+
   /* link no meio do texto: escuro, sublinhado em limão */
   .link {
     @apply font-semibold text-slate-900 underline decoration-destaque decoration-2 underline-offset-4
