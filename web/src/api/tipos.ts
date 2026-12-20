@@ -90,3 +90,14 @@ export type ResumoOrcamentos = {
   percentual: number
   orcamentos: Orcamento[]
 }
+
+// GET /dashboard?mes=2026-12
+export type Dashboard = {
+  mes: string
+  receitas: number
+  despesas: number
+  resultado: number // receitas - despesas
+  saldoContas: number // saldo atual somado de todas as contas
+  gastosPorCategoria: { categoriaId: number; nome: string; valor: number; percentual: number }[]
+  evolucao: { mes: string; receitas: number; despesas: number }[]
+}

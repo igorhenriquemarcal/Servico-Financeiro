@@ -17,7 +17,8 @@ export function Layout() {
           <div className="flex min-w-0 items-center gap-6">
             <span className="whitespace-nowrap font-semibold text-slate-900">Serviço Financeiro</span>
             {/* tela estreita: o menu rola para o lado em vez de quebrar linha */}
-            <nav className="flex gap-1 overflow-x-auto">
+            <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+              <NavLink to="/resumo" className={item}>Resumo</NavLink>
               <NavLink to="/lancamentos" className={item}>Lançamentos</NavLink>
               <NavLink to="/contas" className={item}>Contas</NavLink>
               <NavLink to="/orcamentos" className={item}>Orçamento</NavLink>

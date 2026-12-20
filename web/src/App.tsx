@@ -6,6 +6,7 @@ import { Layout } from './componentes/Layout'
 import { Cadastro } from './paginas/Cadastro'
 import { Categorias } from './paginas/Categorias'
 import { Contas } from './paginas/Contas'
+import { Dashboard } from './paginas/Dashboard'
 import { Lancamentos } from './paginas/Lancamentos'
 import { Login } from './paginas/Login'
 import { Orcamentos } from './paginas/Orcamentos'
@@ -33,14 +34,15 @@ export default function App() {
           <Route element={<RotaProtegida />}>
             {/* todas as páginas logadas ficam dentro da moldura (cabeçalho + menu) */}
             <Route element={<Layout />}>
+              <Route path="/resumo" element={<Dashboard />} />
               <Route path="/lancamentos" element={<Lancamentos />} />
               <Route path="/contas" element={<Contas />} />
               <Route path="/orcamentos" element={<Orcamentos />} />
               <Route path="/categorias" element={<Categorias />} />
             </Route>
           </Route>
-          {/* início e qualquer endereço desconhecido vão para os lançamentos */}
-          <Route path="*" element={<Navigate to="/lancamentos" replace />} />
+          {/* início e qualquer endereço desconhecido vão para o resumo (dashboard) */}
+          <Route path="*" element={<Navigate to="/resumo" replace />} />
         </Routes>
       </BrowserRouter>
     </SessaoProvider>

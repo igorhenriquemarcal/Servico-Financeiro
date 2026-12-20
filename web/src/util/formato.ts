@@ -47,6 +47,12 @@ export function nomeDoMes(mes: string): string {
   return `${NOMES_MESES[numero - 1]} de ${ano}`
 }
 
+// "2026-12" -> "Dez/26" (para os rótulos curtos dos gráficos)
+export function mesCurto(mes: string): string {
+  const [ano, numero] = mes.split('-').map(Number)
+  return `${NOMES_MESES[numero - 1].slice(0, 3)}/${String(ano).slice(2)}`
+}
+
 // o que a pessoa digita no campo valor -> número
 // "50,25" -> 50.25 · "1.234,56" -> 1234.56 · "50.25" -> 50.25 · "abc" -> NaN
 export function lerValor(texto: string): number {

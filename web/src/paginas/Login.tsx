@@ -15,7 +15,7 @@ export function Login() {
 
   // já está logado? vai direto para o início
   if (usuario) {
-    return <Navigate to="/lancamentos" replace />
+    return <Navigate to="/resumo" replace />
   }
 
   async function enviar(evento: FormEvent) {
