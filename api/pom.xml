@@ -56,6 +56,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
 		</dependency>
+		<!-- Spring Mail: envia e-mails (confirmação de cadastro, recuperação de senha) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
 		<!-- Swagger: página para testar os endpoints em /swagger-ui.html -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
