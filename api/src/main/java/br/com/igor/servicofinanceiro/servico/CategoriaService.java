@@ -15,6 +15,7 @@ import br.com.igor.servicofinanceiro.modelo.TipoCategoria;
 import br.com.igor.servicofinanceiro.modelo.Usuario;
 import br.com.igor.servicofinanceiro.repositorio.CategoriaRepository;
 import br.com.igor.servicofinanceiro.repositorio.LancamentoRepository;
+import br.com.igor.servicofinanceiro.repositorio.OrcamentoRepository;
 import br.com.igor.servicofinanceiro.repositorio.UsuarioRepository;
 
 // a cozinha das categorias
@@ -30,12 +31,14 @@ public class CategoriaService {
     private final CategoriaRepository categoriaRepository;
     private final UsuarioRepository usuarioRepository;
     private final LancamentoRepository lancamentoRepository;
+    private final OrcamentoRepository orcamentoRepository;
 
     public CategoriaService(CategoriaRepository categoriaRepository, UsuarioRepository usuarioRepository,
-                            LancamentoRepository lancamentoRepository) {
+                            LancamentoRepository lancamentoRepository, OrcamentoRepository orcamentoRepository) {
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
         this.lancamentoRepository = lancamentoRepository;
+        this.orcamentoRepository = orcamentoRepository;
     }
 
     // chamado pelo UsuarioService logo depois do cadastro, DENTRO da mesma transação:
@@ -87,6 +90,12 @@ public class CategoriaService {
                     + "Crie uma categoria nova do tipo desejado.");
         }
 
+        // orçamento só existe para despesa: virar receita deixaria limites "órfãos"
+        if (dados.tipo() != TipoCategoria.DESPESA && orcamentoRepository.existsByCategoriaId(id)) {
+            throw new ConflitoException("Esta categoria tem orçamentos e não pode virar receita. "
+                    + "Exclua os orçamentos dela primeiro.");
+        }
+
         categoria.alterar(dados.nome(), dados.tipo());
         return CategoriaResponse.de(categoria);
     }
@@ -99,6 +108,8 @@ public class CategoriaService {
             throw new ConflitoException("Esta categoria tem lançamentos e não pode ser excluída. "
                     + "Exclua ou mova os lançamentos para outra categoria primeiro.");
         }
+        // sem lançamentos, os limites dela não guardam nenhum histórico: vão junto
+        orcamentoRepository.deleteByCategoriaId(id);
         categoriaRepository.delete(categoria);
     }
 

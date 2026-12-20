@@ -39,6 +39,10 @@ public class TratadorDeErros {
                 return ResponseEntity.badRequest().body(Map.of("erro",
                         "Data inválida em \"" + campo + "\": use o formato AAAA-MM-DD (ex.: 2026-12-31)."));   // 400
             }
+            if (erro.getTargetType() == YearMonth.class) {
+                return ResponseEntity.badRequest().body(Map.of("erro",
+                        "Mês inválido em \"" + campo + "\": use o formato AAAA-MM (ex.: 2026-12)."));   // 400
+            }
         }
         return ResponseEntity.badRequest().body(Map.of("erro", "Corpo da requisição inválido: confira o JSON."));   // 400
     }
@@ -46,9 +50,15 @@ public class TratadorDeErros {
     // valor errado na URL: id que não é número (GET /contas/abc) ou ?tipo=XYZ
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, Object>> tratarParametroInvalido(MethodArgumentTypeMismatchException ex) {
-        String mensagem = (ex.getRequiredType() != null && ex.getRequiredType().isEnum())
-                ? valorInvalido(ex.getName(), ex.getRequiredType())
-                : "Valor inválido para \"" + ex.getName() + "\".";
+        Class<?> tipo = ex.getRequiredType();
+        String mensagem;
+        if (tipo != null && tipo.isEnum()) {
+            mensagem = valorInvalido(ex.getName(), tipo);
+        } else if (tipo == YearMonth.class) {
+            mensagem = "Mês inválido em \"" + ex.getName() + "\": use o formato AAAA-MM (ex.: 2026-12).";
+        } else {
+            mensagem = "Valor inválido para \"" + ex.getName() + "\".";
+        }
         return ResponseEntity.badRequest().body(Map.of("erro", mensagem));   // 400
     }
 
