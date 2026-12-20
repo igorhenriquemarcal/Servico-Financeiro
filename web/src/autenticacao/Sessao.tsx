@@ -34,8 +34,14 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     setUsuario(await api<Usuario>('/usuarios/eu'))
   }
 
+  // cria a conta e já entra: ninguém quer digitar e-mail e senha duas vezes seguidas
+  async function cadastrar(nome: string, email: string, senha: string) {
+    await api<Usuario>('/usuarios', { metodo: 'POST', corpo: { nome, email, senha } })
+    await entrar(email, senha)
+  }
+
   return (
-    <SessaoContexto.Provider value={{ usuario, carregando, entrar, sair }}>
+    <SessaoContexto.Provider value={{ usuario, carregando, entrar, cadastrar, sair }}>
       {children}
     </SessaoContexto.Provider>
   )

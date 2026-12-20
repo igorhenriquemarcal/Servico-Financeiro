@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 
 import { SessaoProvider } from './autenticacao/Sessao'
 import { useSessao } from './autenticacao/useSessao'
+import { Cadastro } from './paginas/Cadastro'
 import { Inicio } from './paginas/Inicio'
 import { Login } from './paginas/Login'
 
@@ -24,6 +25,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/cadastro" element={<Cadastro />} />
           <Route element={<RotaProtegida />}>
             <Route path="/" element={<Inicio />} />
           </Route>

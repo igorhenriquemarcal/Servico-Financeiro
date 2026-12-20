@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 
 import { ErroApi } from '../api/cliente'
 import { useSessao } from '../autenticacao/useSessao'
@@ -77,6 +77,11 @@ export function Login() {
             {enviando ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
+
+        <p className="mt-6 text-center text-sm text-slate-600">
+          Ainda não tem conta?{' '}
+          <Link to="/cadastro" className="font-medium text-emerald-700 hover:underline">Criar conta</Link>
+        </p>
       </div>
     </main>
   )
