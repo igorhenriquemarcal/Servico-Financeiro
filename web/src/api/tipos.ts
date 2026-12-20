@@ -26,6 +26,13 @@ export type Conta = {
   criadaEm: string
 }
 
+// o que mandamos no POST/PUT /contas
+export type ContaDados = {
+  nome: string
+  tipo: TipoConta
+  saldoInicial: number
+}
+
 export type Categoria = {
   id: number
   nome: string

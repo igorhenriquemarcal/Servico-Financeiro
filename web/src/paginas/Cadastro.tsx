@@ -1,11 +1,9 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 
 import { ErroApi } from '../api/cliente'
 import { useSessao } from '../autenticacao/useSessao'
-
-const CAMPO =
-  'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20'
+import { Campo, ESTILO_CAMPO as CAMPO } from '../componentes/Campo'
 
 export function Cadastro() {
   const { usuario, cadastrar } = useSessao()
@@ -94,24 +92,5 @@ export function Cadastro() {
         </p>
       </div>
     </main>
-  )
-}
-
-// um pedaço reaproveitável: rótulo + campo + dica ou erro embaixo
-function Campo({ id, rotulo, erro, dica, children }: {
-  id: string
-  rotulo: string
-  erro?: string
-  dica?: string
-  children: ReactNode
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">{rotulo}</label>
-      {children}
-      {erro
-        ? <p className="mt-1 text-sm text-red-600">{erro}</p>
-        : dica && <p className="mt-1 text-xs text-slate-500">{dica}</p>}
-    </div>
   )
 }

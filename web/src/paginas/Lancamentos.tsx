@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 
 import { api, ErroApi } from '../api/cliente'
 import type { Categoria, Conta, Lancamento, Pagina, TipoCategoria } from '../api/tipos'
@@ -106,8 +107,8 @@ export function Lancamentos() {
 
       {semContas && (
         <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Você ainda não tem nenhuma conta (banco, carteira, cartão). A tela de contas chega na próxima etapa;
-          por enquanto, crie uma pelo Swagger em <code>POST /contas</code>.
+          Você ainda não tem nenhuma conta (banco, carteira, cartão).{' '}
+          <Link to="/contas" className="font-medium underline">Cadastre uma conta</Link> para começar a lançar.
         </p>
       )}
 

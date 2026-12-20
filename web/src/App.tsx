@@ -4,6 +4,7 @@ import { SessaoProvider } from './autenticacao/Sessao'
 import { useSessao } from './autenticacao/useSessao'
 import { Layout } from './componentes/Layout'
 import { Cadastro } from './paginas/Cadastro'
+import { Contas } from './paginas/Contas'
 import { Lancamentos } from './paginas/Lancamentos'
 import { Login } from './paginas/Login'
 
@@ -31,6 +32,7 @@ export default function App() {
             {/* todas as páginas logadas ficam dentro da moldura (cabeçalho + menu) */}
             <Route element={<Layout />}>
               <Route path="/lancamentos" element={<Lancamentos />} />
+              <Route path="/contas" element={<Contas />} />
             </Route>
           </Route>
           {/* início e qualquer endereço desconhecido vão para os lançamentos */}

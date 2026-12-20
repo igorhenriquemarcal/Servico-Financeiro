@@ -18,6 +18,7 @@ export function Layout() {
             <span className="font-semibold text-slate-900">Serviço Financeiro</span>
             <nav className="flex gap-1">
               <NavLink to="/lancamentos" className={item}>Lançamentos</NavLink>
+              <NavLink to="/contas" className={item}>Contas</NavLink>
             </nav>
           </div>
           <div className="flex items-center gap-3 text-sm">

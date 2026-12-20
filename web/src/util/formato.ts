@@ -1,3 +1,5 @@
+import type { TipoConta } from '../api/tipos'
+
 // Formatadores: transformam o dado "cru" da API no jeito brasileiro de ler
 
 const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -53,4 +55,13 @@ export function lerValor(texto: string): number {
     return Number(limpo.replace(/\./g, '').replace(',', '.'))
   }
   return Number(limpo)
+}
+
+// --- tipo de conta -------------------------------------------------------------
+
+export const NOMES_TIPO_CONTA: Record<TipoConta, string> = {
+  CONTA_CORRENTE: 'Conta corrente',
+  POUPANCA: 'Poupança',
+  CARTAO_CREDITO: 'Cartão de crédito',
+  DINHEIRO: 'Dinheiro',
 }
