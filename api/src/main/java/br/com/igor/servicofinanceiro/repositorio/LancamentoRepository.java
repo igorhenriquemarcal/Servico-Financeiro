@@ -69,6 +69,29 @@ public interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
             """)
     BigDecimal movimentoDaConta(@Param("contaId") Long contaId, @Param("receita") TipoCategoria receita);
 
+    // ORÇAMENTO: quanto foi gasto em cada categoria entre duas datas (normalmente um mês).
+    // Mesma ideia do saldo: o banco soma e devolve uma linha por categoria.
+    @Query("""
+            select new br.com.igor.servicofinanceiro.repositorio.GastoCategoria(l.categoria.id, sum(l.valor))
+            from Lancamento l
+            where l.usuario.id = :usuarioId
+              and l.data between :inicio and :fim
+            group by l.categoria.id
+            """)
+    List<GastoCategoria> gastoPorCategoria(@Param("usuarioId") Long usuarioId,
+                                           @Param("inicio") LocalDate inicio,
+                                           @Param("fim") LocalDate fim);
+
+    // o mesmo, para uma categoria só (null quando não houve gasto)
+    @Query("""
+            select sum(l.valor) from Lancamento l
+            where l.categoria.id = :categoriaId
+              and l.data between :inicio and :fim
+            """)
+    BigDecimal gastoDaCategoria(@Param("categoriaId") Long categoriaId,
+                                @Param("inicio") LocalDate inicio,
+                                @Param("fim") LocalDate fim);
+
     // usados para impedir excluir conta/categoria que já tem lançamentos
     boolean existsByContaId(Long contaId);
 

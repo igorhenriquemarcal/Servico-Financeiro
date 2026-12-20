@@ -1,7 +1,6 @@
 package br.com.igor.servicofinanceiro.controller;
 
 import java.time.YearMonth;
-import java.util.List;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -23,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.igor.servicofinanceiro.dto.OrcamentoRequest;
 import br.com.igor.servicofinanceiro.dto.OrcamentoResponse;
+import br.com.igor.servicofinanceiro.dto.ResumoOrcamentos;
 import br.com.igor.servicofinanceiro.seguranca.UsuarioAtual;
 import br.com.igor.servicofinanceiro.servico.OrcamentoService;
 
@@ -39,8 +39,9 @@ public class OrcamentoController {
     }
 
     // GET /orcamentos?mes=2026-12   (sem ?mes = mês atual)
+    // devolve o total do mês + cada orçamento com quanto já foi gasto
     @GetMapping
-    public List<OrcamentoResponse> listar(
+    public ResumoOrcamentos listar(
             @Parameter(description = "Mês no formato AAAA-MM. Se não vier, usa o mês atual.", example = "2026-12")
             @RequestParam(required = false) YearMonth mes,
             @AuthenticationPrincipal Jwt jwt) {
