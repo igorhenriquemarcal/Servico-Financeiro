@@ -15,6 +15,7 @@ import br.com.igor.servicofinanceiro.dto.ContaResponse;
 import br.com.igor.servicofinanceiro.dto.DashboardResponse;
 import br.com.igor.servicofinanceiro.dto.DashboardResponse.GastoPorCategoria;
 import br.com.igor.servicofinanceiro.dto.DashboardResponse.ResumoMes;
+import br.com.igor.servicofinanceiro.excecao.ParametroInvalidoException;
 import br.com.igor.servicofinanceiro.modelo.TipoCategoria;
 import br.com.igor.servicofinanceiro.repositorio.LancamentoRepository;
 import br.com.igor.servicofinanceiro.repositorio.TotalCategoria;
@@ -24,8 +25,9 @@ import br.com.igor.servicofinanceiro.repositorio.TotalMes;
 @Service
 public class DashboardService {
 
-    // quantos meses o gráfico de evolução mostra (contando o mês escolhido)
-    static final int MESES_EVOLUCAO = 6;
+    // quantos meses o gráfico de evolução mostra (contando o mês escolhido): padrão e máximo
+    public static final int MESES_PADRAO = 6;
+    static final int MESES_MAXIMO = 12;
 
     private final LancamentoRepository lancamentoRepository;
     private final ContaService contaService;
@@ -36,7 +38,12 @@ public class DashboardService {
     }
 
     @Transactional(readOnly = true)
-    public DashboardResponse montar(Long usuarioId, YearMonth mes) {
+    public DashboardResponse montar(Long usuarioId, YearMonth mes, int meses) {
+        if (meses < 1 || meses > MESES_MAXIMO) {
+            throw new ParametroInvalidoException(
+                    "Período inválido em \"meses\": use um número de 1 a " + MESES_MAXIMO + ".");
+        }
+
         // 1) totais do mês por categoria (uma consulta)
         List<TotalCategoria> categorias = lancamentoRepository
                 .totalPorCategoria(usuarioId, mes.atDay(1), mes.atEndOfMonth());
@@ -56,12 +63,12 @@ public class DashboardService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return new DashboardResponse(mes, receitas, despesas, receitas.subtract(despesas), saldoContas,
-                gastos, evolucao(usuarioId, mes));
+                gastos, evolucao(usuarioId, mes, meses));
     }
 
     // 3) os últimos meses (uma consulta), completando com zero os meses sem lançamento
-    private List<ResumoMes> evolucao(Long usuarioId, YearMonth ate) {
-        YearMonth desde = ate.minusMonths(MESES_EVOLUCAO - 1);
+    private List<ResumoMes> evolucao(Long usuarioId, YearMonth ate, int quantidade) {
+        YearMonth desde = ate.minusMonths(quantidade - 1);
 
         // "2026-12|DESPESA" -> 880.55 : um Map para achar rápido o total de cada mês e tipo
         Map<String, BigDecimal> totais = new HashMap<>();

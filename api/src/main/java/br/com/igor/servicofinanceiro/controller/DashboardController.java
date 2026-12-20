@@ -28,12 +28,14 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
-    // GET /dashboard?mes=2026-12   (sem ?mes = mês atual)
+    // GET /dashboard?mes=2026-12&meses=12   (sem ?mes = mês atual; sem ?meses = 6)
     @GetMapping
     public DashboardResponse montar(
             @Parameter(description = "Mês no formato AAAA-MM. Se não vier, usa o mês atual.", example = "2026-12")
             @RequestParam(required = false) YearMonth mes,
+            @Parameter(description = "Quantos meses o gráfico de evolução mostra, contando o mês escolhido (1 a 12).", example = "6")
+            @RequestParam(defaultValue = "" + DashboardService.MESES_PADRAO) int meses,
             @AuthenticationPrincipal Jwt jwt) {
-        return dashboardService.montar(UsuarioAtual.id(jwt), (mes == null) ? YearMonth.now() : mes);
+        return dashboardService.montar(UsuarioAtual.id(jwt), (mes == null) ? YearMonth.now() : mes, meses);
     }
 }

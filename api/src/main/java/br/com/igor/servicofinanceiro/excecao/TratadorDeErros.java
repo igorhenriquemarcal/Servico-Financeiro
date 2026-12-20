@@ -119,4 +119,10 @@ public class TratadorDeErros {
     public ResponseEntity<Map<String, Object>> tratarConflito(ConflitoException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", ex.getMessage()));   // 409
     }
+
+    // parâmetro da URL fora do permitido (ex.: ?meses=50)
+    @ExceptionHandler(ParametroInvalidoException.class)
+    public ResponseEntity<Map<String, Object>> tratarParametroForaDoPermitido(ParametroInvalidoException ex) {
+        return ResponseEntity.badRequest().body(Map.of("erro", ex.getMessage()));   // 400
+    }
 }
