@@ -92,6 +92,35 @@ public interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
                                 @Param("inicio") LocalDate inicio,
                                 @Param("fim") LocalDate fim);
 
+    // DASHBOARD: total de cada categoria num período (receitas e despesas juntas; o tipo vem na linha)
+    @Query("""
+            select new br.com.igor.servicofinanceiro.repositorio.TotalCategoria(
+                l.categoria.id, l.categoria.nome, l.categoria.tipo, sum(l.valor))
+            from Lancamento l
+            where l.usuario.id = :usuarioId
+              and l.data between :inicio and :fim
+            group by l.categoria.id, l.categoria.nome, l.categoria.tipo
+            order by sum(l.valor) desc
+            """)
+    List<TotalCategoria> totalPorCategoria(@Param("usuarioId") Long usuarioId,
+                                           @Param("inicio") LocalDate inicio,
+                                           @Param("fim") LocalDate fim);
+
+    // DASHBOARD: receitas e despesas de cada mês num período (ex.: os últimos 6 meses).
+    // year() e month() tiram o ano e o mês da data, e o group by junta tudo do mesmo mês.
+    // Mês sem nenhum lançamento NÃO aparece aqui: o service completa com zero.
+    @Query("""
+            select new br.com.igor.servicofinanceiro.repositorio.TotalMes(
+                year(l.data), month(l.data), l.categoria.tipo, sum(l.valor))
+            from Lancamento l
+            where l.usuario.id = :usuarioId
+              and l.data between :inicio and :fim
+            group by year(l.data), month(l.data), l.categoria.tipo
+            """)
+    List<TotalMes> totalPorMes(@Param("usuarioId") Long usuarioId,
+                               @Param("inicio") LocalDate inicio,
+                               @Param("fim") LocalDate fim);
+
     // usados para impedir excluir conta/categoria que já tem lançamentos
     boolean existsByContaId(Long contaId);
 
