@@ -54,6 +54,11 @@ public class Usuario {
         this.emailConfirmado = true;
     }
 
+    // recebe a senha JÁ transformada em hash pelo BCrypt (a entidade nunca vê a senha pura)
+    public void alterarSenha(String novoSenhaHash) {
+        this.senhaHash = novoSenhaHash;
+    }
+
     public Long getId() {
         return id;
     }

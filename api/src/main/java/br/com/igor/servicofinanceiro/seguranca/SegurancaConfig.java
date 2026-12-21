@@ -27,9 +27,10 @@ public class SegurancaConfig {
             // 1. QUEM pode entrar ONDE. O Spring lê de cima para baixo e usa a PRIMEIRA regra que bater,
             //    por isso o "anyRequest" fica por último
             .authorizeHttpRequests(regras -> regras
-                    // criar conta, fazer login e confirmar o e-mail precisam funcionar SEM token, senão ninguém entra
+                    // criar conta, fazer login, confirmar o e-mail e recuperar a senha precisam funcionar SEM token, senão ninguém entra
                     .requestMatchers(HttpMethod.POST, "/usuarios", "/auth/login",
-                            "/auth/confirmar-email", "/auth/reenviar-confirmacao").permitAll()
+                            "/auth/confirmar-email", "/auth/reenviar-confirmacao",
+                            "/auth/esqueci-senha", "/auth/redefinir-senha").permitAll()
                     // ferramentas de desenvolvimento: Swagger e console do H2
                     .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/h2-console/**").permitAll()
                     // página de erro padrão do Spring (senão um erro 400 viraria 401)
