@@ -19,12 +19,14 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final CategoriaService categoriaService;
+    private final ConfirmacaoEmailService confirmacaoEmailService;
 
     public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
-                          CategoriaService categoriaService) {
+                          CategoriaService categoriaService, ConfirmacaoEmailService confirmacaoEmailService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.categoriaService = categoriaService;
+        this.confirmacaoEmailService = confirmacaoEmailService;
     }
 
     @Transactional
@@ -47,6 +49,9 @@ public class UsuarioService {
 
         // todo usuário novo já começa com as categorias mais comuns (Alimentação, Salário...)
         categoriaService.criarPadroes(usuario);
+
+        // manda o e-mail com o link "Confirmar e-mail" (o login fica bloqueado até a pessoa clicar)
+        confirmacaoEmailService.enviar(usuario);
 
         return UsuarioResponse.de(usuario);
     }

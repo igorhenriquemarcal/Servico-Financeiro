@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.igor.servicofinanceiro.dto.LoginRequest;
 import br.com.igor.servicofinanceiro.dto.TokenResponse;
 import br.com.igor.servicofinanceiro.excecao.CredenciaisInvalidasException;
+import br.com.igor.servicofinanceiro.excecao.EmailNaoConfirmadoException;
 import br.com.igor.servicofinanceiro.modelo.Usuario;
 import br.com.igor.servicofinanceiro.repositorio.UsuarioRepository;
 import br.com.igor.servicofinanceiro.seguranca.TokenService;
@@ -47,6 +48,11 @@ public class AutenticacaoService {
         Usuario usuario = encontrado.get();
         if (!passwordEncoder.matches(dados.senha(), usuario.getSenhaHash())) {
             throw new CredenciaisInvalidasException();
+        }
+
+        // só depois da senha certa: assim o aviso não revela nada para quem não sabe a senha
+        if (!usuario.isEmailConfirmado()) {
+            throw new EmailNaoConfirmadoException();
         }
 
         return tokenService.gerar(usuario);

@@ -32,6 +32,12 @@ public class Usuario {
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm;
 
+    // a pessoa já clicou no link do e-mail? Sem isso, o login fica bloqueado.
+    // "default true": quando a coluna é criada, quem JÁ estava cadastrado fica confirmado
+    // (os usuários novos começam com false, ver o construtor)
+    @Column(name = "email_confirmado", nullable = false, columnDefinition = "boolean default true")
+    private boolean emailConfirmado;
+
     // o JPA exige um construtor vazio; protected = só ele usa
     protected Usuario() {
     }
@@ -41,6 +47,11 @@ public class Usuario {
         this.email = email;
         this.senhaHash = senhaHash;
         this.criadoEm = LocalDateTime.now();
+        this.emailConfirmado = false;
+    }
+
+    public void confirmarEmail() {
+        this.emailConfirmado = true;
     }
 
     public Long getId() {
@@ -61,5 +72,9 @@ public class Usuario {
 
     public LocalDateTime getCriadoEm() {
         return criadoEm;
+    }
+
+    public boolean isEmailConfirmado() {
+        return emailConfirmado;
     }
 }

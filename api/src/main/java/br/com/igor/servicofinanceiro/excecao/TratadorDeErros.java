@@ -120,6 +120,19 @@ public class TratadorDeErros {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("erro", ex.getMessage()));   // 409
     }
 
+    // senha certa, mas e-mail ainda não confirmado. O "codigo" deixa o site mostrar o botão "reenviar".
+    @ExceptionHandler(EmailNaoConfirmadoException.class)
+    public ResponseEntity<Map<String, Object>> tratarEmailNaoConfirmado(EmailNaoConfirmadoException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("erro", ex.getMessage(), "codigo", EmailNaoConfirmadoException.CODIGO));   // 403
+    }
+
+    // link de e-mail que não vale mais (usado, vencido ou inventado)
+    @ExceptionHandler(LinkInvalidoException.class)
+    public ResponseEntity<Map<String, Object>> tratarLinkInvalido(LinkInvalidoException ex) {
+        return ResponseEntity.badRequest().body(Map.of("erro", ex.getMessage()));   // 400
+    }
+
     // parâmetro da URL fora do permitido (ex.: ?meses=50)
     @ExceptionHandler(ParametroInvalidoException.class)
     public ResponseEntity<Map<String, Object>> tratarParametroForaDoPermitido(ParametroInvalidoException ex) {
