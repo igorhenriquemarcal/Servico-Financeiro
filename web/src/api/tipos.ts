@@ -5,6 +5,7 @@ export type Usuario = {
   nome: string
   email: string
   criadoEm: string
+  emailConfirmado: boolean
 }
 
 export type Token = {
@@ -101,3 +102,6 @@ export type Dashboard = {
   gastosPorCategoria: { categoriaId: number; nome: string; valor: number; percentual: number }[]
   evolucao: { mes: string; receitas: number; despesas: number }[]
 }
+
+// resposta simples da API com um texto para mostrar. Ex.: { mensagem: "E-mail confirmado!" }
+export type Mensagem = { mensagem: string }

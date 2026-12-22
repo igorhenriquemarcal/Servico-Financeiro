@@ -8,7 +8,7 @@ export type Sessao = {
   usuario: Usuario | null
   carregando: boolean // true enquanto confere se o token guardado ainda vale (ao abrir o site)
   entrar: (email: string, senha: string) => Promise<void>
-  cadastrar: (nome: string, email: string, senha: string) => Promise<void>
+  cadastrar: (nome: string, email: string, senha: string) => Promise<void> // cria a conta (NÃO entra: falta confirmar o e-mail)
   sair: () => void
 }
 

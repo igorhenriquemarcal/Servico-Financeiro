@@ -3,7 +3,9 @@ import { Link, Navigate } from 'react-router'
 
 import { ErroApi } from '../api/cliente'
 import { useSessao } from '../autenticacao/useSessao'
-import { Logo } from '../componentes/Logo'
+import { Aviso } from '../componentes/Aviso'
+import { BotaoReenviar } from '../componentes/BotaoReenviar'
+import { TelaPublica } from '../componentes/TelaPublica'
 
 export function Login() {
   const { usuario, entrar } = useSessao()
@@ -12,6 +14,8 @@ export function Login() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState<string | null>(null)
+  // senha certa, mas o e-mail ainda não foi confirmado: mostra o aviso amarelo com "reenviar"
+  const [faltaConfirmar, setFaltaConfirmar] = useState(false)
   const [enviando, setEnviando] = useState(false)
 
   // já está logado? vai direto para o início
@@ -22,69 +26,55 @@ export function Login() {
   async function enviar(evento: FormEvent) {
     evento.preventDefault() // sem isso o navegador recarregaria a página inteira
     setErro(null)
+    setFaltaConfirmar(false)
     setEnviando(true)
     try {
       await entrar(email, senha)
-      // deu certo: o usuario muda no contexto e o <Navigate> acima leva para "/"
+      // deu certo: o usuario muda no contexto e o <Navigate> acima leva para "/resumo"
     } catch (e) {
-      setErro(e instanceof ErroApi ? e.message : 'Algo deu errado. Tente de novo.')
+      if (e instanceof ErroApi && e.codigo === 'EMAIL_NAO_CONFIRMADO') {
+        setFaltaConfirmar(true)
+      } else {
+        setErro(e instanceof ErroApi ? e.message : 'Algo deu errado. Tente de novo.')
+      }
     } finally {
       setEnviando(false)
     }
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="flex justify-center"><Logo /></div>
-        <h1 className="mt-4 text-center text-2xl font-semibold text-slate-900">Serviço Financeiro</h1>
-        <p className="mt-1 text-center text-sm text-slate-500">Entre para controlar seus gastos</p>
+    <TelaPublica titulo="Serviço Financeiro" subtitulo="Entre para controlar seus gastos"
+                 rodape={<>Ainda não tem conta? <Link to="/cadastro" className="link">Criar conta</Link></>}>
+      <form onSubmit={enviar} className="space-y-4">
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-slate-700">E-mail</label>
+          <input id="email" type="email" autoComplete="email" required value={email}
+                 onChange={(e) => setEmail(e.target.value)} className="campo" />
+        </div>
 
-        <form onSubmit={enviar} className="cartao mt-8 space-y-4 p-7">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-700">E-mail</label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="campo"
-            />
-          </div>
-
-          <div>
+        <div>
+          <div className="flex items-baseline justify-between">
             <label htmlFor="senha" className="block text-sm font-medium text-slate-700">Senha</label>
-            <input
-              id="senha"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              className="campo"
-            />
+            <Link to="/esqueci-senha" className="text-xs font-medium text-slate-500 hover:text-slate-900 hover:underline">
+              Esqueci minha senha
+            </Link>
           </div>
+          <input id="senha" type="password" autoComplete="current-password" required value={senha}
+                 onChange={(e) => setSenha(e.target.value)} className="campo" />
+        </div>
 
-          {erro && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p>
-          )}
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
+        {faltaConfirmar && (
+          <Aviso tipo="atencao">
+            Falta confirmar seu e-mail. Abra o link que enviamos para você.
+            <BotaoReenviar email={email} />
+          </Aviso>
+        )}
 
-          <button
-            type="submit"
-            disabled={enviando}
-            className="w-full botao-primario"
-          >
-            {enviando ? 'Entrando...' : 'Entrar'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Ainda não tem conta?{' '}
-          <Link to="/cadastro" className="link">Criar conta</Link>
-        </p>
-      </div>
-    </main>
+        <button type="submit" disabled={enviando} className="w-full botao-primario">
+          {enviando ? 'Entrando...' : 'Entrar'}
+        </button>
+      </form>
+    </TelaPublica>
   )
 }

@@ -34,11 +34,14 @@ export function apagarToken() {
 export class ErroApi extends Error {
   status: number
   campos: Record<string, string>
+  // código fixo de alguns erros, para o site reagir (ex.: "EMAIL_NAO_CONFIRMADO" mostra o botão reenviar)
+  codigo?: string
 
-  constructor(status: number, mensagem: string, campos: Record<string, string> = {}) {
+  constructor(status: number, mensagem: string, campos: Record<string, string> = {}, codigo?: string) {
     super(mensagem)
     this.status = status
     this.campos = campos
+    this.codigo = codigo
   }
 }
 
@@ -84,7 +87,7 @@ export async function api<T>(caminho: string, opcoes: { metodo?: string; corpo?:
     const mensagem = corpo?.erro ?? (resposta.status >= 500
       ? 'Não foi possível falar com o servidor. A API está ligada?'
       : 'Algo deu errado. Tente de novo.')
-    throw new ErroApi(resposta.status, mensagem, corpo?.campos ?? {})
+    throw new ErroApi(resposta.status, mensagem, corpo?.campos ?? {}, corpo?.codigo)
   }
   return corpo as T
 }

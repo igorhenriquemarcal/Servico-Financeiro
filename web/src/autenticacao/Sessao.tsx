@@ -34,10 +34,9 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     setUsuario(await api<Usuario>('/usuarios/eu'))
   }
 
-  // cria a conta e já entra: ninguém quer digitar e-mail e senha duas vezes seguidas
+  // cria a conta. Não entra junto: a API só libera o login depois que a pessoa confirma o e-mail
   async function cadastrar(nome: string, email: string, senha: string) {
     await api<Usuario>('/usuarios', { metodo: 'POST', corpo: { nome, email, senha } })
-    await entrar(email, senha)
   }
 
   return (

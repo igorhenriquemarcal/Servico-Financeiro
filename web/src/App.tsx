@@ -5,10 +5,13 @@ import { useSessao } from './autenticacao/useSessao'
 import { Layout } from './componentes/Layout'
 import { Cadastro } from './paginas/Cadastro'
 import { Categorias } from './paginas/Categorias'
+import { ConfirmarEmail } from './paginas/ConfirmarEmail'
 import { Contas } from './paginas/Contas'
 import { Dashboard } from './paginas/Dashboard'
+import { EsqueciSenha } from './paginas/EsqueciSenha'
 import { Lancamentos } from './paginas/Lancamentos'
 import { Login } from './paginas/Login'
+import { NovaSenha } from './paginas/NovaSenha'
 import { Orcamentos } from './paginas/Orcamentos'
 
 // "porteiro" das páginas protegidas: sem login, manda para /login
@@ -31,6 +34,10 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
+          {/* páginas abertas pelos links dos e-mails (funcionam sem login) */}
+          <Route path="/confirmar-email" element={<ConfirmarEmail />} />
+          <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+          <Route path="/nova-senha" element={<NovaSenha />} />
           <Route element={<RotaProtegida />}>
             {/* todas as páginas logadas ficam dentro da moldura (cabeçalho + menu) */}
             <Route element={<Layout />}>

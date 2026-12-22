@@ -3,8 +3,10 @@ import { Link, Navigate } from 'react-router'
 
 import { ErroApi } from '../api/cliente'
 import { useSessao } from '../autenticacao/useSessao'
-import { Logo } from '../componentes/Logo'
+import { Aviso } from '../componentes/Aviso'
+import { BotaoReenviar } from '../componentes/BotaoReenviar'
 import { Campo, ESTILO_CAMPO as CAMPO } from '../componentes/Campo'
+import { TelaPublica } from '../componentes/TelaPublica'
 
 export function Cadastro() {
   const { usuario, cadastrar } = useSessao()
@@ -17,6 +19,8 @@ export function Cadastro() {
   // erros por campo, vindos da API: { "senha": "A senha deve ter entre 8 e 72 caracteres." }
   const [errosCampos, setErrosCampos] = useState<Record<string, string>>({})
   const [enviando, setEnviando] = useState(false)
+  // depois de criar a conta, a tela troca o formulário pelo "confira seu e-mail"
+  const [criada, setCriada] = useState(false)
 
   if (usuario) {
     return <Navigate to="/resumo" replace />
@@ -36,7 +40,7 @@ export function Cadastro() {
     setEnviando(true)
     try {
       await cadastrar(nome, email, senha)
-      // deu certo: já entrou, e o <Navigate> acima leva para "/"
+      setCriada(true)
     } catch (e) {
       if (e instanceof ErroApi) {
         setErro(e.message)
@@ -49,50 +53,53 @@ export function Cadastro() {
     }
   }
 
+  if (criada) {
+    return (
+      <TelaPublica titulo="Confira seu e-mail" subtitulo="Falta só um passo"
+                   rodape={<>Já confirmou? <Link to="/login" className="link">Entrar</Link></>}>
+        <Aviso tipo="sucesso">
+          Conta criada! Enviamos um link para <strong className="break-words">{email.trim().toLowerCase()}</strong>.
+          Abra o e-mail e clique em <strong>Confirmar e-mail</strong> para poder entrar.
+        </Aviso>
+        <div className="mt-4 text-sm text-slate-600">
+          Não chegou? Olhe também a caixa de spam.
+          <BotaoReenviar email={email} />
+        </div>
+      </TelaPublica>
+    )
+  }
+
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="flex justify-center"><Logo /></div>
-        <h1 className="mt-4 text-center text-2xl font-semibold text-slate-900">Criar conta</h1>
-        <p className="mt-1 text-center text-sm text-slate-500">Comece a controlar seus gastos</p>
+    <TelaPublica titulo="Criar conta" subtitulo="Comece a controlar seus gastos"
+                 rodape={<>Já tem conta? <Link to="/login" className="link">Entrar</Link></>}>
+      <form onSubmit={enviar} noValidate className="space-y-4">
+        <Campo id="nome" rotulo="Nome" erro={errosCampos.nome}>
+          <input id="nome" autoComplete="name" required value={nome}
+                 onChange={(e) => setNome(e.target.value)} className={CAMPO} />
+        </Campo>
 
-        <form onSubmit={enviar} noValidate className="cartao mt-8 space-y-4 p-7">
-          <Campo id="nome" rotulo="Nome" erro={errosCampos.nome}>
-            <input id="nome" autoComplete="name" required value={nome}
-                   onChange={(e) => setNome(e.target.value)} className={CAMPO} />
-          </Campo>
+        <Campo id="email" rotulo="E-mail" erro={errosCampos.email}>
+          <input id="email" type="email" autoComplete="email" required value={email}
+                 onChange={(e) => setEmail(e.target.value)} className={CAMPO} />
+        </Campo>
 
-          <Campo id="email" rotulo="E-mail" erro={errosCampos.email}>
-            <input id="email" type="email" autoComplete="email" required value={email}
-                   onChange={(e) => setEmail(e.target.value)} className={CAMPO} />
-          </Campo>
+        <Campo id="senha" rotulo="Senha" erro={errosCampos.senha} dica="Mínimo de 8 caracteres.">
+          <input id="senha" type="password" autoComplete="new-password" required value={senha}
+                 onChange={(e) => setSenha(e.target.value)} className={CAMPO} />
+        </Campo>
 
-          <Campo id="senha" rotulo="Senha" erro={errosCampos.senha} dica="Mínimo de 8 caracteres.">
-            <input id="senha" type="password" autoComplete="new-password" required value={senha}
-                   onChange={(e) => setSenha(e.target.value)} className={CAMPO} />
-          </Campo>
+        <Campo id="confirmacao" rotulo="Confirmar senha" erro={errosCampos.confirmacao}>
+          <input id="confirmacao" type="password" autoComplete="new-password" required value={confirmacao}
+                 onChange={(e) => setConfirmacao(e.target.value)} className={CAMPO} />
+        </Campo>
 
-          <Campo id="confirmacao" rotulo="Confirmar senha" erro={errosCampos.confirmacao}>
-            <input id="confirmacao" type="password" autoComplete="new-password" required value={confirmacao}
-                   onChange={(e) => setConfirmacao(e.target.value)} className={CAMPO} />
-          </Campo>
+        {/* erro geral (ex.: e-mail já cadastrado). Erros de campo já aparecem embaixo de cada um */}
+        {erro && Object.keys(errosCampos).length === 0 && <Aviso tipo="erro">{erro}</Aviso>}
 
-          {/* erro geral (ex.: e-mail já cadastrado). Erros de campo já aparecem embaixo de cada um */}
-          {erro && Object.keys(errosCampos).length === 0 && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p>
-          )}
-
-          <button type="submit" disabled={enviando}
-                  className="w-full botao-primario">
-            {enviando ? 'Criando conta...' : 'Criar conta'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Já tem conta?{' '}
-          <Link to="/login" className="link">Entrar</Link>
-        </p>
-      </div>
-    </main>
+        <button type="submit" disabled={enviando} className="w-full botao-primario">
+          {enviando ? 'Criando conta...' : 'Criar conta'}
+        </button>
+      </form>
+    </TelaPublica>
   )
 }
